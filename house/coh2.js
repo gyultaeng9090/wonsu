@@ -35,8 +35,14 @@ window.COH2=function(cv,LY){
  const FL={sang:P.fA,su:P.fB,hall:P.fC,living:P.fC,kitchen:P.fC,bath:P.tile,entry:'#a9a49c',balcony:'#b4b1ab'},WL={sang:P.wall,su:P.wall2,hall:P.wallL,living:P.wallL,kitchen:L(P.tile,.02),bath:L(P.tile,.04),entry:P.wallL,balcony:P.wallL};
  const DSET=window.DECOSET&&window.DECO?window.DECOSET:null,PC={};
  const rkey=(k,r)=>k==='balcony'?'balcony_'+((r&&r.side)||'c'):k;
- const pat=(list,i,pi,tag)=>{const id=tag+i+'_'+pi;if(!PC[id]){const c=document.createElement('canvas');c.width=g.canvas.width;c.height=g.canvas.height;DECO.draw(list,i,c.getContext('2d'),0,0,c.width,c.height,pi);PC[id]=c}return PC[id]};
- function floor(x,y,w,d,k,rr){const q=DSET&&DSET[rkey(k,rr)];if(q&&q.floor!=null){const c=pat(DECO.FLOOR,q.floor,q.fp??-1,'f');g.drawImage(c,x|0,y|0,w|0,d|0,x|0,y|0,w|0,d|0);return}const c=FL[k];R(x,y,w,d,c);
+ const pat=(list,i,pi,tag,sc=1)=>{const id=tag+i+'_'+pi+'_'+sc;if(!PC[id]){const c=document.createElement('canvas');c.width=g.canvas.width;c.height=g.canvas.height;DECO.draw(list,i,c.getContext('2d'),0,0,c.width,c.height,pi,undefined,sc);PC[id]=c}return PC[id]};
+ const TC={};function tileR(G,i,pi,sc,x,y,w,d,O){x|=0;y|=0;w|=0;d|=0;if(w<=0||d<=0)return;O=O||{x,y,w,d};const it=DECO.FLOOR[i],pp=it.p||[0,0],P=[pp[0]?Math.max(1,Math.round(pp[0]*sc)):0,pp[1]?Math.max(1,Math.round(pp[1]*sc)):0];
+  const ng=!!it.ng,off=(len,p)=>{if(!p||p<2)return 0;const G2=ng?0:1;let best=null;for(let n=Math.floor(len/p);n>=0;n--){const r=len-G2-n*p;if(r<2)continue;const a=Math.floor(r/2);if(a<1||a>p-G2)continue;const sc2=Math.abs(a-(p-G2)/2);if(!best||sc2<best[1]-.01||(r%2===0&&best[2]%2&&sc2<=best[1]+1))best=[a,sc2,r]}if(!best)return 0;const a=best[0];return ng?(p-a)%p:(p-1-a+p)%p};const sx=off(O.w|0,P[0]),sy=off(O.d|0,P[1]),M=48;
+  const id=i+'_'+pi+'_'+sc+'_'+(O.x|0)+'_'+(O.y|0)+'_'+(O.w|0)+'_'+(O.d|0);let c=TC[id];if(!c){c=document.createElement('canvas');c.width=(O.w|0)+sx+2*M;c.height=(O.d|0)+sy+2*M;
+   const pc=Math.max(P[0]||1,1),pr=Math.max(P[1]||1,1),shx=M-Math.ceil(M/pc)*pc,shy=M-Math.ceil(M/pr)*pr;DECO.draw(DECO.FLOOR,i,c.getContext('2d'),0,0,c.width,c.height,pi,undefined,sc);
+   if(shx||shy){const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;c2.getContext('2d').drawImage(c,shx,shy);c=c2}TC[id]=c}
+  G.drawImage(c,M+sx+(x-(O.x|0)),M+sy+(y-(O.y|0)),w,d,x,y,w,d)}
+ function floor(x,y,w,d,k,rr){const q=DSET&&DSET[rkey(k,rr)];if(q&&q.floor!=null){const key=rkey(k,rr);const O=(rr&&rr.w&&rr.d)?rr:rs.find(r=>rkey(r.t,r)===key);tileR(g,q.floor,q.fp??-1,q.fs||1,x,y,w,d,O);return}const c=FL[k];R(x,y,w,d,c);
   const grid=(sz,ln)=>{for(let X=x;X<x+w;X++)if(X%sz===0)R(X,y,1,d,ln);for(let Y=y;Y<y+d;Y++)if(Y%sz===0)R(x,Y,w,1,ln)};
   if(k==='entry'){const e=window.ENT||1,c1=FL.entry,ln=D(c1,.08);
    if(e===1){for(let X=x;X<x+w;X++)if(X%8===0)R(X,y,1,d,ln);for(let Y=y;Y<y+d;Y++)if(Y%8===0)R(x,Y,w,1,ln)}
@@ -181,7 +187,7 @@ window.COH2=function(cv,LY){
    bath(r){const{x,y,w,d}=r;put('toilet',x+4,y+1);put('sink',x+18,y+1);put('tub',x+w-32,y+1)},
    balcony(r){const{x,y,w,d}=r;if(r.side==='a'){put('ac',x+w-22,y+1);put('stool',x+10,y+6)}else if(r.side==='b'){put('chair9',x+w-24,y+4)}else{put('washer',x+12,y+1);put('rack',x+34,y+3)}}};
   const rug0=F.rug;F.rug=(x,y,w,d,c)=>{PL.push({k:'_rug',x,y,w,d,c,r:0,z:0});rug0(x,y,w,d,c)};
-  if(window.PLACED){F.rug=rug0;for(const it of window.PLACED){if(it.k==='_rug'){rug0(it.x,it.y,it.w,it.d,it.c);continue}if(!C[it.k])continue;const[w,d]=fp(it.k,it.r||0),pi=it.pi??-1;if(it.z>0)items.push({y:it.sy,fn:G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y-it.z,false,pi),sh:null,fp:[it.x,it.y,w,d]});else add(it.x,it.y,w,d,G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y,false,pi))}}
+  if(window.PLACED){F.rug=rug0;for(const it of window.PLACED){if(it.k==='_plat'){flat.push(()=>obj(G=>{tileR(G,it.f??3,it.fp??-1,it.fs||1,it.x,it.y,it.w,it.d);G.fillStyle='rgba(40,32,56,.16)';G.fillRect(it.x,it.y,it.w,1);G.fillRect(it.x,it.y+it.d-1,it.w,1);G.fillRect(it.x,it.y,1,it.d);G.fillRect(it.x+it.w-1,it.y,1,it.d)},0));continue}if(it.k==='_rug'){rug0(it.x,it.y,it.w,it.d,it.c);continue}if(!C[it.k])continue;const[w,d]=fp(it.k,it.r||0),pi=it.pi??-1;if(it.z>0)items.push({y:it.sy,fn:G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y-it.z,false,pi),sh:null,fp:[it.x,it.y,w,d]});else add(it.x,it.y,w,d,G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y,false,pi))}}
   else for(const r of rs)(r.ldk?NF.ldk:NF[r.t])(r);F.rug=rug0}
  else for(const r of rs)(r.ldk?furn.ldk:furn[r.t])(r);
  for(const d of (ND?[]:sideDoorsLater)){const room=rs.find(r=>(r.t==='sang'||r.t==='su')&&(r.x+r.w===d.x||r.x===d.x+TI));if(!room)continue;const left=room.x+room.w===d.x;const lw=d.h-2,x0=left?d.x-lw:d.x+TI,hy=d.y,c=DV.rd;
