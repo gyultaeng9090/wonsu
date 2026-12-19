@@ -300,8 +300,8 @@ body{min-height:900px}
 .ge-no{position:absolute;left:6px;top:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#000b;color:#ddd;font:11px/1 var(--mono);display:flex;align-items:center;justify-content:center}
 .ge-del{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:0;background:#000b;color:#ddd;font-size:0;line-height:0;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .ge-del:hover{background:#b3121b;color:#fff}
-.ge-n,.ge-a,.ge-u{cursor:text;user-select:text;-webkit-user-select:text}.ge-n,.ge-k,.ge-a,.ge-u{height:32px;background:#151516;border:1px solid #333;border-radius:5px;color:#ddd;font:12px 'Noto Sans KR',sans-serif;padding:0 8px;width:100%}
-.ge-n:focus,.ge-k:focus,.ge-a:focus,.ge-u:focus{outline:0;border-color:#b3121b}
+.ge-n,.ge-a,.ge-u,.ge-d{cursor:text;user-select:text;-webkit-user-select:text}.ge-n,.ge-k,.ge-a,.ge-u,.ge-d{height:32px;background:#151516;border:1px solid #333;border-radius:5px;color:#ddd;font:12px 'Noto Sans KR',sans-serif;padding:0 8px;width:100%}
+.ge-n:focus,.ge-k:focus,.ge-a:focus,.ge-u:focus,.ge-d:focus{outline:0;border-color:#b3121b}
 .ge-f{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid #2c2c2e}
 .ge-st{margin-right:auto;font-size:12px;color:#c44}
 .ge-f button{height:36px;padding:0 18px;border-radius:6px;border:1px solid #b3121b;background:#b3121b;color:#fff;font:13px 'Noto Sans KR',sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -531,6 +531,29 @@ body{min-height:900px}
 .pf-b{width:34px;height:34px;background:#1c1c1e99}
 .ge-del,.ge-mv{width:24px;height:24px;border-radius:4px;border:1px solid #444;background:#1c1c1ee6;color:#bbb;transition:background .15s,border-color .15s,color .15s}
 .ge-del:hover,.ge-mv:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ── 버튼 시안3(밑줄) + 스크롤 시안2(도장) ── */
+.ge-up,.ge-gb .ge-up,.qtop button,.qbtn button,.qadd button,.qpwr button:not(.ghost),.ge-f button:not(.ghost),.ck-bb button{border-radius:0!important;background:none!important;border:0!important;border-bottom:2px solid var(--red)!important;color:#fff!important;padding-left:4px!important;padding-right:4px!important;transition:color .15s,border-color .15s!important}
+.ge-up:hover,.ge-gb .ge-up:hover,.qtop button:hover,.qbtn button:hover,.qadd button:hover,.qpwr button:not(.ghost):hover,.ge-f button:not(.ghost):hover,.ck-bb button:hover{color:#ff5a60!important;background:none!important;border-bottom-color:#ff5a60!important}
+button.ghost,.ge-open,.ge-gb button,.rcpt .rc-add button{border:0!important;border-bottom:1px solid #666!important;border-radius:0!important;background:none!important;color:#bbb!important;padding-left:4px!important;padding-right:4px!important}
+button.ghost:hover,.ge-open:hover,.ge-gb button:hover,.rcpt .rc-add button:hover{color:#fff!important;border-bottom-color:var(--red)!important}
+.rc-tabs button,.ge-tabs button,.tc-tabs button,.sim .tabs button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;color:#888!important}
+.rc-tabs button:hover,.ge-tabs button:hover,.tc-tabs button:hover,.sim .tabs button:hover{color:#ddd!important;border-bottom-color:#555!important}
+.rc-tabs button.on,.ge-tabs button.on,.tc-tabs button.on,.sim .tabs button.on{background:none!important;border-bottom-color:var(--red)!important;color:#fff!important}
+.tc-tabs button.on.b{border-bottom-color:#8f7bd6!important}
+.pf-b,.lb button{border:0!important;background:none!important;color:#ccc!important}
+.pf-b:hover,.lb button:hover{color:#ff5a60!important}
+.ge-del,.ge-mv{border:0!important;background:#1c1c1ecc!important;border-radius:0!important;color:#ddd!important}
+.ge-del:hover,.ge-mv:hover{background:var(--red)!important;color:#fff!important}
+.sim .tabs button{padding-top:2px!important;padding-bottom:0!important}
+*{scrollbar-width:auto;scrollbar-color:#7a1a1f #1a1a1a}
+.box{scrollbar-width:none}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:#1a1a1a;border-radius:4px}*::-webkit-scrollbar-thumb{background:#7a1a1f;border-radius:4px;border:2px solid #1a1a1a}*::-webkit-scrollbar-thumb:hover{background:var(--red)}
+
+.lb-info{display:none;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;font:12px 'Noto Sans KR',sans-serif;color:#ccc}
+.lb-info span,.lb-info a{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 4px;color:#ddd;text-decoration:none;border-bottom:1px solid #555}
+.lb-info a{border-bottom-color:var(--red)}.lb-info a:hover{color:#ff5a60}
+.lb-info i{font:10px 'JetBrains Mono',monospace;letter-spacing:.15em;color:#b3121b;font-style:normal}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -766,7 +789,7 @@ const DAYS=['일','월','화','수','목','금','토'];const DSTR=`${TODAY.getMo
 // ── 갤러리 (gallery 폴더 이미지)
 const GAL={"diy": [], "token": [], "frame": [{"src": "gallery/pair/pair05.jpg", "w": 1600, "h": 686, "t": "페어틀 1"}, {"src": "gallery/pair/pair06.jpg", "w": 1600, "h": 1382, "t": "페어틀 2"}], "sang": [{"src": "gallery/sang/sang01.jpg", "w": 300, "h": 300, "t": "SD"}, {"src": "gallery/sang/sang02.png", "w": 1000, "h": 1000, "t": "나나곰 바게트"}, {"src": "gallery/sang/sang03.png", "w": 600, "h": 600, "t": "나나곰", "g": "g1"}, {"src": "gallery/sang/sang04.png", "w": 600, "h": 600, "t": "나나곰 2", "g": "g1"}, {"src": "gallery/sang/sang05.jpg", "w": 1080, "h": 1500, "t": "야구"}, {"src": "gallery/sang/sang06.jpg", "w": 1067, "h": 1600, "t": "전신"}, {"src": "gallery/sang/sang07.jpg", "w": 200, "h": 200, "t": "두상"}, {"src": "gallery/sang/sang08.jpg", "w": 1080, "h": 1500, "t": "증명사진", "g": "g2"}, {"src": "gallery/sang/sang09.jpg", "w": 1080, "h": 1500, "t": "증명사진 2", "g": "g2"}, {"src": "gallery/sang/sang10.jpg", "w": 1100, "h": 1500, "t": "증명사진 3", "g": "g2"}, {"src": "gallery/sang/sang11.jpg", "w": 1100, "h": 1414, "t": "증명사진 4", "g": "g2"}, {"src": "gallery/sang/sang12.jpg", "w": 1322, "h": 1600, "t": "학생증"}, {"src": "gallery/sang/sang13.png", "w": 1000, "h": 1110, "t": "부위별 터치 반응"}, {"src": "gallery/sang/sang14.jpg", "w": 700, "h": 900, "t": "성향표", "g": "g3"}, {"src": "gallery/sang/sang15.jpg", "w": 700, "h": 900, "t": "성향표 2", "g": "g3"}, {"src": "gallery/sang/sang16.jpg", "w": 400, "h": 400, "t": "도장", "g": "g4"}, {"src": "gallery/sang/sang17.jpg", "w": 500, "h": 500, "t": "도장 2", "g": "g4"}, {"src": "gallery/sang/sang18.jpg", "w": 1600, "h": 951, "t": "파닥파닥"}, {"src": "gallery/sang/sang19.jpg", "w": 600, "h": 600, "t": "이 고양이 놈", "g": "g5"}, {"src": "gallery/sang/sang20.jpg", "w": 600, "h": 600, "t": "이 고양이 놈 2", "g": "g5"}], "su": [{"src": "gallery/su/su01.jpg", "w": 340, "h": 340, "t": "아이콘"}, {"src": "gallery/su/su02.jpg", "w": 778, "h": 1600, "t": "전신"}, {"src": "gallery/su/su03.jpg", "w": 720, "h": 960, "t": "증명사진"}, {"src": "gallery/su/su04.jpg", "w": 800, "h": 945, "t": "리퀘스트"}, {"src": "gallery/su/su05.jpg", "w": 800, "h": 1355, "t": "의상 선물"}, {"src": "gallery/su/su06.jpg", "w": 1306, "h": 776, "t": "파닥파닥"}, {"src": "gallery/su/su07.jpg", "w": 600, "h": 600, "t": "이 표범 놈"}, {"src": "gallery/su/su08.jpg", "w": 1192, "h": 1600, "t": "그림"}, {"src": "gallery/su/su09.png", "w": 720, "h": 720, "t": "그림"}, {"src": "gallery/su/su10.png", "w": 600, "h": 600, "t": "그림"}, {"src": "gallery/su/su11.png", "w": 1000, "h": 1000, "t": "그림"}], "pair": [{"src": "gallery/pair/pair01.jpg", "w": 1600, "h": 1125, "t": "할로윈", "g": "g6"}, {"src": "gallery/pair/pair02.jpg", "w": 1600, "h": 1125, "t": "할로윈 2", "g": "g6"}, {"src": "gallery/pair/pair03.jpg", "w": 1600, "h": 1337, "t": "둘이"}, {"src": "gallery/pair/pair04.jpg", "w": 1200, "h": 600, "t": "고양이들"}], "shop": [{"src": "gallery/shop/shop01.png", "w": 680, "h": 680, "t": "Battle Archenemy 아이콘 1", "g": "g7"}, {"src": "gallery/shop/shop02.png", "w": 680, "h": 680, "t": "Battle Archenemy 아이콘 2", "g": "g7"}]};
 (function(){const lb=document.getElementById('lb'),li=lb.querySelector('img'),lp=lb.querySelector('p');let cur=[],ci=0;
- const open=window.openLB=(arr,i)=>{cur=arr;ci=i;show();lb.classList.add('on')};const show=()=>{li.src=cur[ci].src;lp.textContent=cur[ci].t+'  ·  '+(ci+1)+' / '+cur.length};
+ const open=window.openLB=(arr,i)=>{cur=arr;ci=i;show();lb.classList.add('on')};const li2=document.createElement('div');li2.className='lb-info';lp.after(li2);li2.onclick=e=>e.stopPropagation();const LU=u=>{u=String(u||'').trim();if(!u)return'';return/^https?:\/\//.test(u)?u:'https://'+u};const show=()=>{const x=cur[ci];li.src=x.src;lp.textContent=x.t+'  ·  '+(ci+1)+' / '+cur.length;const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const parts=[];if(x.d)parts.push('<span><i>DATE</i>'+E(x.d)+'</span>');if(x.a)parts.push('<span><i>NAME</i>'+E(x.a)+'</span>');const u=LU(x.u);if(u)parts.push('<a href="'+E(u)+'" target="_blank" rel="noopener"><i>LINK</i>'+E(u.replace(/^https?:\/\//,'').slice(0,40))+'</a>');li2.innerHTML=parts.join('');li2.style.display=parts.length?'flex':'none'};
  lb.querySelector('.lx').onclick=()=>lb.classList.remove('on');lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
  lb.querySelector('.lp').onclick=e=>{e.stopPropagation();ci=(ci-1+cur.length)%cur.length;show()};lb.querySelector('.ln').onclick=e=>{e.stopPropagation();ci=(ci+1)%cur.length;show()};
  addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key=='Escape')lb.classList.remove('on');if(e.key=='ArrowLeft')lb.querySelector('.lp').click();if(e.key=='ArrowRight')lb.querySelector('.ln').click()});
@@ -774,7 +797,7 @@ const GAL={"diy": [], "token": [], "frame": [{"src": "gallery/pair/pair05.jpg", 
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261205q" defer></script><script src="sim.js?v=20261206a" defer></script>
+<script src="gal-edit.js?v=20261211a" defer></script><script src="sim.js?v=20261206a" defer></script>
 <script>(function(){const i=document.getElementById('pf-img'),g=document.getElementById('pf-bg');if(!i||!g)return;const up=()=>{const u=i.currentSrc||i.src;if(u){g.style.backgroundImage='url("'+u+'")';g.classList.add('on')}};i.addEventListener('load',up);if(i.complete)up();new MutationObserver(up).observe(i,{attributes:true,attributeFilter:['src']})})();</script>
 </body>
 </html>
