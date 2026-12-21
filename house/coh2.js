@@ -181,7 +181,7 @@ window.COH2=function(cv,LY){
    sang(r){const{x,y,w,d}=r;bedset('bed',x+4,y+2,'duvet2','pillow5');curt(r,'curtain');const dk=put('pcdesk',x+w-14,y+40,1);on(dk,'monitor',6,7,1);on(dk,'keyboard',1,9,1);on(dk,'mouse',1,23,1);put('chair',x+w-27,y+49,3);put('shelf',x+w-8,y+80,1);F.rug(x+38,y+70,44,30,L(P.rug,.06));put('bag',x+6,y+60);put('dumb',x+40,y+d-12)},
    su(r){const{x,y,w,d}=r;bedset('bed5',x+w-32,y+2,'duvet8','pillow7');curt(r,'curtain6');put('shelf10',x+w-42,y+2);const dk=put('desk',x+2,y+40,3);on(dk,'laptop',1,8,3);on(dk,'lamp',2,19,3);put('chair3',x+16,y+48,1);put('shelf4',x+2,y+80,3);F.rug(x+40,y+70,44,30,L(P.rug,.1))},
    ldk(r){const{x,y,w,d}=r;curt(r,'curtain2');put('fridge',x+2,y+1);put('counter',x+21,y+1);put('dtable',x+20,y+42);put('chair3',x+23,y+32);put('chair3',x+37,y+32);put('chair3',x+23,y+59,2);put('chair3',x+37,y+59,2);
-    const tv=put('tvstand',x+w-38,y+1);on(tv,'tvset',2,1);F.rug(x+w-62,y+24,56,40,L(P.rug,.1));put('ctable',x+w-46,y+38);put('sofa',x+w-56,y+64,2)},
+    const tv=put('tvstand',x+w-65,y+1);on(tv,'tvset',2,1);F.rug(x+w-89,y+24,56,40,L(P.rug,.1));put('ctable',x+w-73,y+38);put('sofa',x+w-83,y+64,2)},
    hall(r){},living(r){NF.ldk(r)},
    entry(r){const{x,y,w,d}=r;put('shoes',x+2,y+1);put('umb',x+w-9,y+2)},
    bath(r){const{x,y,w,d}=r;put('toilet',x+4,y+1);put('sink',x+18,y+1);put('tub',x+w-32,y+1)},
