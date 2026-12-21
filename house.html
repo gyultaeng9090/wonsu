@@ -89,7 +89,7 @@ html,body{height:100%;overflow:hidden}
 .subrow{display:flex;gap:16px;align-items:flex-start;margin-bottom:8px}
 .subrow .tabs{flex:1;margin:0}
 .subrow .cq{width:220px;flex:none;margin:0;height:28px}
-#catCard .it{height:80px}
+#catCard .it{height:88px}#catCard .it span{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip;line-height:1.25;word-break:keep-all;text-align:center}
 .zoom{position:absolute;top:24px;right:24px;z-index:6;display:flex;align-items:center;gap:0;background:#1f1f1fee;border:1px solid #3a3a3a;border-radius:6px;height:32px;overflow:hidden}
 .zoom button{width:32px;height:32px;border:0;background:none;color:#ddd;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .zoom button:hover{color:#fff;background:#ffffff10}
@@ -97,6 +97,10 @@ html,body{height:100%;overflow:hidden}
 .zoom span{min-width:48px;text-align:center;font-size:12px;color:#bbb}
 @media(max-width:1100px){.main>*{min-width:0;max-width:100%}.stage{overflow:hidden}.subrow{flex-direction:column}.subrow .cq{width:100%}.vwrap{max-height:70vh}#catCard .gtabs{margin-bottom:8px}}
 @media(max-width:700px){.top{height:auto;flex-wrap:wrap;padding:12px 16px;gap:8px 12px;justify-content:center}.top a.back{white-space:nowrap;flex:none}.top h1{font-size:18px;white-space:nowrap}.top .k{letter-spacing:3px}.top .who{width:100%;display:flex;justify-content:center}.main{padding:12px;gap:12px}.hint{font-size:11px}.zoom{top:16px;right:16px}#catCard .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{width:100%}}
+.hpw{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50}.hpw.on{display:flex}
+.hpwb{width:320px;max-width:calc(100vw - 32px);background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:20px;display:grid;gap:12px}.hpwb b{text-align:center}
+.hpwb input{height:44px;background:#141414;border:1px solid #333;border-radius:6px;color:#ddd;padding:0 12px;font-size:16px}
+.hpwr{display:flex;justify-content:center;gap:8px}.hpwr button{height:36px;padding:0 16px;border-radius:6px;border:1px solid #b3121b;background:#b3121b;color:#fff;font:13px 'Noto Sans KR',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.hpwr .ghost{background:none;border-color:#444;color:#bbb}
 </style>
 </head>
 <body>
@@ -150,14 +154,15 @@ html,body{height:100%;overflow:hidden}
     <button class="btn" id="bLoad">불러오기</button>
     <button class="btn" id="bReset">처음 상태로</button>
    </div>
-   <div class="lbl">지금은 이 기기(브라우저)에만 저장돼요.</div>
+   <div class="lbl">저장하면 같이 꾸미는 사람에게도 보여요. 내가 꾸밀 수 있는 구역만 저장돼요.</div>
   </div>
  </div>
 </div>
 <div class="msg" id="msg"></div>
+<div class="hpw" id="hpw"><div class="hpwb"><b>비밀번호</b><input id="hpwi" type="password" placeholder="저장하려면 비밀번호"><div class="hpwr"><button id="hpwx" class="ghost">취소</button><button id="hpwok">확인</button></div></div></div>
 <script src="house/cat.js?v=17"></script>
 <script src="house/deco.js?v=6"></script>
-<script src="house/coh2.js?v=7"></script>
+<script src="house/coh2.js?v=8"></script>
 <script>
 (function(){
 const C=CAT.C,PRE=CAT.PRESET,LY=COH2_L[0];
@@ -441,9 +446,30 @@ view.addEventListener('pointerup',e=>{
  const o={k:'_plat',x:x0,y:y0,w:x1-x0,d:y1-y0,h:0,f:[0,1,2,7].includes(fl)?3:0,fp:-1,r:0,z:0,pi:-1,id:seq++};o.seq=o.id;const pre=snap();S.items.push(o);
  for(const it of S.items)if(it!==o&&!isFlat(it)&&!it.p)settle(it);pushH(pre);sel=o;area=ar;render()},{capture:true});
 // ---------- 저장 ----------
-const KEY='wonsu_house_v1';
-document.getElementById('bSave').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));toast('저장했어요')}catch(e){toast('저장할 수 없어요')}};
-document.getElementById('bLoad').onclick=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v){S=v;seq=Math.max(0,...S.items.map(o=>o.id||0),...S.items.map(o=>o.seq||0))+1;sel=null;render();toast('불러왔어요')}else toast('저장된 게 없어요')}catch(e){toast('불러올 수 없어요')}};
+const KEY='wonsu_house_v1',HURL='https://script.google.com/macros/s/AKfycbyEK4nuZF8_gemkHODn9m_smaiXJEpvPxM9TGJx3uFAICTTJrQFjHlseKd3kYjkNN4U/exec';
+const getPw=()=>sessionStorage.getItem('wonsu_pw')||'';
+const AREAS=()=>[...new Set(INFO.rooms.map(rk))];
+function areaOfItem(o){if(o.p!=null){const b=S.items.find(f=>f.id===o.p);if(b)return itemArea(b)}return itemArea(o)}
+let BASE={};const sig=a=>JSON.stringify([S.items.filter(o=>areaOfItem(o)===a).map(o=>[o.k,o.x,o.y,o.r,o.z,o.pi,o.w,o.d,o.c,o.fs]),S.deco[a]||{}]);
+function markBase(){BASE={};for(const a of AREAS())BASE[a]=sig(a)}
+function pack(){const out={};for(const a of AREAS()){if(!can(a)||BASE[a]===sig(a))continue;out[a]={items:S.items.filter(o=>areaOfItem(o)===a).map(o=>{const c={...o};delete c.sy;return c}),deco:S.deco[a]||{}}}return out}
+function unpack(h,only){if(!h||!h.areas)return 0;const keys=Object.keys(h.areas).filter(a=>!only||only(a));if(!keys.length)return 0;
+ const keep=S.items.filter(o=>!keys.includes(areaOfItem(o)));const add=[];
+ for(const a of keys){const A=h.areas[a],map={};(A.items||[]).forEach(o=>{map[o.id]=seq++});(A.items||[]).forEach(o=>{const n={...o,id:map[o.id],seq:map[o.id]};if(o.p!=null&&map[o.p]!=null)n.p=map[o.p];else delete n.p;add.push(n)});S.deco[a]=A.deco||{}}
+ S.items=[...keep,...add];sel=null;return keys.length}
+function pull(only,quiet){return fetch(HURL+'?type=house').then(r=>r.json()).then(j=>{const n=unpack(j.house,only);render();markBase();if(n){if(!quiet)toast('같이 꾸민 내용을 불러왔어요')}else if(!quiet)toast('저장된 게 없어요');return n}).catch(()=>{if(!quiet)toast('불러올 수 없어요')})}
+let afterPw=null;const pwBox=document.getElementById('hpw'),pwI=document.getElementById('hpwi');
+function askPw(then){if(getPw()){then();return}afterPw=then;pwBox.classList.add('on');pwI.value='';setTimeout(()=>pwI.focus(),30)}
+document.getElementById('hpwok').onclick=()=>{if(!pwI.value)return;sessionStorage.setItem('wonsu_pw',pwI.value);pwBox.classList.remove('on');const f=afterPw;afterPw=null;if(f)f()};
+document.getElementById('hpwx').onclick=()=>{afterPw=null;pwBox.classList.remove('on')};
+pwI.onkeydown=e=>{if(e.key==='Enter')document.getElementById('hpwok').click();if(e.key==='Escape')document.getElementById('hpwx').click()};
+let saving=false;
+document.getElementById('bSave').onclick=()=>askPw(()=>{if(saving)return;const areas=pack();if(!Object.keys(areas).length){toast('바뀐 게 없어요');return}saving=true;toast('저장하는 중…');
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ fetch(HURL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw:getPw(),type:'house',who:S.who,areas})}).then(r=>r.json()).then(j=>{
+  if(j.ok===false){sessionStorage.removeItem('wonsu_pw');toast('비밀번호가 맞지 않아요');return}
+  unpack(j.house,a=>!(a in areas));render();markBase();toast('저장했어요 · 같이 꾸미는 사람도 볼 수 있어요')}).catch(()=>toast('저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요')).finally(()=>saving=false)});
+document.getElementById('bLoad').onclick=()=>pull();
 document.getElementById('bReset').onclick=()=>{if(!confirmReset)return;hist();S=defaults();sel=null;area=null;render();toast('처음 상태로 돌렸어요')};
 const confirmReset=true;
 document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));if(sel&&!can(itemArea(sel)))sel=null;if(area&&!can(area))area=null;render()});
@@ -461,7 +487,7 @@ window.__R=()=>render();
    for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const i=(y*W+x)*4;if(Math.abs(d[i]-cr)<3&&Math.abs(d[i+1]-cg)<3&&Math.abs(d[i+2]-cb)<3){const lk=INFO.rooms.some(r=>!can(rk(r))&&x>=r.x&&x<r.x+r.w&&y>=r.y-INFO.wh&&y<r.y+r.d);APX.push([x,y,k,lk])}}}window.__APN.push(APX.length,0)};
  let APX=[];setInterval(()=>{if(document.hidden||!APX.length)return;window.AF=(window.AF||0)+1;const f=window.AF;for(const [x,y,k,lk] of APX){const a=window.ANIM[k];og.fillStyle=a[f%a.length];og.fillRect(x,y,1,1);vg.imageSmoothingEnabled=false;vg.drawImage(off,x,y,1,1,x*SC,y*SC,SC,SC);if(lk){vg.fillStyle='#1f1f1f66';vg.fillRect(x*SC,y*SC,SC,SC)}}},220)}window.__S=()=>S;window.__H=()=>HS.length;window.__T=(a,i,w)=>{S.who=w||S.who;area=a;applyTheme(i)};
 S=defaults();try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.items){S=v;seq=Math.max(0,...S.items.map(o=>o.id||0),...S.items.map(o=>o.seq||0))+1}}catch(e){}
-{const _a=add,_d=dropAt;add=function(k){const n=S.items.length;_a(k);if(S.items.length!==n)rec(k)};dropAt=function(k,x,y){const n=S.items.length;_d(k,x,y);if(S.items.length!==n)rec(k)}}document.querySelector(`[data-who="${S.who}"]`).classList.add('on');showTab();render();addEventListener('resize',()=>render());
+{const _a=add,_d=dropAt;add=function(k){const n=S.items.length;_a(k);if(S.items.length!==n)rec(k)};dropAt=function(k,x,y){const n=S.items.length;_d(k,x,y);if(S.items.length!==n)rec(k)}}document.querySelector(`[data-who="${S.who}"]`).classList.add('on');showTab();render();addEventListener('resize',()=>render());pull(null,true).then(n=>{if(n){HS=[];FS=[]}});
 })();
 </script>
 </body>

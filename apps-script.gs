@@ -10,6 +10,7 @@ const CHK_TXT = { a: 'M5', b: 'V5', rel: 'M12', pair: 'Z2' };
 function doGet(e) {
   if (e && e.parameter && e.parameter.type === 'gal') { const v = galSh().getRange('A1').getValue(); return out({ gal: v ? JSON.parse(v) : null, drive: galListCached() }); }
   if (e && e.parameter && e.parameter.type === 'chk') return out(chkCached());
+  if (e && e.parameter && e.parameter.type === 'house') return out({ house: houseRead() });
   const sh = getSh();
   const v = sh.getDataRange().getValues();
   const rows = v.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), g: r[1], q: r[2], sang: r[3], su: r[4] }));
@@ -24,6 +25,7 @@ function doPost(e) {
   if (d.type === 'gup') { if (!GAL_FOLDERS[d.k] || !/^image\//.test(d.mime || '')) return out({ ok: false, err: 'bad' }); const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'image/jpeg', d.name || 'image.jpg'); const f = galFolder(d.k).createFile(blob); galBust(); return out({ ok: true, id: f.getId() }); }
   if (d.type === 'gdel') { (d.ids || []).forEach(id => { try { const f = DriveApp.getFileById(id); if (inGal(f)) f.setTrashed(true); } catch (x) {} }); galBust(); return out({ ok: true }); }
   if (d.type === 'gmv') { (d.mv || []).forEach(m => { try { const f = DriveApp.getFileById(m.id); if (inGal(f) && GAL_FOLDERS[m.k]) f.moveTo(galFolder(m.k)); } catch (x) {} }); galBust(); return out({ ok: true }); }
+  if (d.type === 'house') { const lk = LockService.getScriptLock(); lk.waitLock(10000); try { const sh = houseSh(), v = sh.getDataRange().getValues(); Object.keys(d.areas || {}).forEach(k => { const row = [k, JSON.stringify(d.areas[k]), d.who || '', new Date()]; const i = v.findIndex((r, j) => j > 0 && String(r[0]) === k); if (i > 0) sh.getRange(i + 1, 1, 1, 4).setValues([row]); else { sh.appendRow(row); v.push(row); } }); return out({ ok: true, house: houseRead() }); } finally { lk.releaseLock(); } }
   if (d.type === 'chk') { chkWrite(d); const r = chkRead(); chkPut(r); return out(Object.assign({ ok: true }, r)); }
   if (d.type === 'chkt') { const k = CHK_TXT[d.k]; if (k) chkSh().getRange(k).setValue(d.t || ''); return out({ ok: true }); }
   if (d.type === 'chkm') { const c = cmSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((m, k) => k > 0 && Number(m[0]) === Number(d.r) && String(m[1]) === String(d.side)); if (j > 0) { if (d.t) c.getRange(j + 1, 1, 1, 4).setValues([[Number(d.r), d.side, d.t, new Date()]]); else c.deleteRow(j + 1); } else if (d.t) c.appendRow([Number(d.r), d.side, d.t, new Date()]); chkMemoCache(d); return out({ ok: true }); }
@@ -48,6 +50,9 @@ function getSh() {
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['id', '묶음', '질문', '원상혁', '오수연', '수정한 때']); }
   return sh;
 }
+// 한집 동거 꾸미기: 구역(방·거실 등)마다 따로 저장해서, 둘이 같이 꾸며도 서로 덮어쓰지 않게
+function houseSh() { const ss = SpreadsheetApp.getActiveSpreadsheet(); let sh = ss.getSheetByName('한집동거'); if (!sh) { sh = ss.insertSheet('한집동거'); sh.appendRow(['구역', '꾸민 내용', '누가', '저장한 때']); } return sh; }
+function houseRead() { const areas = {}; houseSh().getDataRange().getValues().slice(1).forEach(r => { if (!r[0]) return; try { areas[String(r[0])] = Object.assign(JSON.parse(r[1]), { who: String(r[2] || ''), t: r[3] ? new Date(r[3]).getTime() : 0 }); } catch (x) {} }); return { areas }; }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function galSh() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
