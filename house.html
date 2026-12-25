@@ -122,6 +122,14 @@ body.live #catCard,body.live .panel,body.live .who,body.live .zoom,body.live #ft
 body.live .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 body.live .vwrap{cursor:default}
 @media(max-width:700px){.mode{width:100%;justify-content:center}}
+
+.snapt{position:absolute;top:24px;left:24px;z-index:6;height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1f1f1fee;border:1px solid #3a3a3a;border-radius:6px;color:#999;font:12px 'Noto Sans KR',sans-serif;cursor:pointer}
+.snapt span{padding-bottom:3px;line-height:1}
+.snapt i{width:24px;height:14px;border-radius:7px;background:#444;position:relative;flex:none;transition:background .15s}
+.snapt i:after{content:'';position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#bbb;transition:left .15s}
+.snapt.on{color:#fff}.snapt.on i{background:var(--red)}.snapt.on i:after{left:12px;background:#fff}
+body.live .snapt{display:none}
+@media(max-width:700px){.snapt{top:16px;left:16px}}
 </style>
 </head>
 <body>
@@ -136,7 +144,7 @@ body.live .vwrap{cursor:default}
 </div>
 <div class="main">
  <div class="stage">
-  <div class="zoom" id="zoom"><button data-z="-1" aria-label="축소">−</button><span id="zv">100%</span><button data-z="1" aria-label="확대">+</button><button data-z="0" class="fit">맞춤</button></div>
+  <button class="snapt on" id="snapT" aria-pressed="true"><i></i><span>벽에 붙이기</span></button><div class="zoom" id="zoom"><button data-z="-1" aria-label="축소">−</button><span id="zv">100%</span><button data-z="1" aria-label="확대">+</button><button data-z="0" class="fit">맞춤</button></div>
   <div class="vwrap" id="vwrap"><canvas id="view"></canvas><canvas id="chv"></canvas><div class="lvmsg" id="lvmsg">저장된 모습을 불러오는 중…</div>
   <div class="ft" id="ft"><button data-a="rot">회전</button><button data-a="col">색</button><button data-a="dup">복제</button><button data-a="del">삭제</button><div class="ftc" id="ftc"></div></div></div>
   <div class="hint">목록에서 끌어다 놓기 · 가구를 누르면 위에 회전·색·복제·삭제 버튼 · 벽 근처로 끌면 벽에 붙어요 · Ctrl+Z 되돌리기 · 같은 곳을 한 번 더 누르면 아래 가구 고르기 · 빈 바닥을 누르면 그 구역 바닥·벽지·문 바꾸기 · R 회전 · Delete 삭제<br>자기 방·자기 쪽 베란다 + 현관·거실·욕실·거실 베란다만 꾸밀 수 있어요</div>
@@ -375,7 +383,9 @@ function dup(){if(!sel)return;const src=sel,ks=kids(src),pre=snap();const[w,d]=s
  if(src.z===0)for(const c of ks){const n={...c,id:seq++,x:c.x+(o.x-src.x),y:c.y+(o.y-src.y),p:o.id};n.seq=n.id;S.items.push(n)}
  pushH(pre);sel=o;render()}
 document.getElementById('bUndo').onclick=undo;document.getElementById('bRedo').onclick=redo;
-document.getElementById('bSnap').onclick=e=>{snapOn=!snapOn;e.currentTarget.classList.toggle('on',snapOn);toast(snapOn?'벽에 붙이기 켬':'벽에 붙이기 끔')};
+function setSnap(v,q){snapOn=v;try{localStorage.setItem('wonsu_snap',v?'1':'0')}catch(e){}document.getElementById('bSnap').classList.toggle('on',v);const t=document.getElementById('snapT');t.classList.toggle('on',v);t.setAttribute('aria-pressed',v);if(!q)toast(v?'벽에 붙이기 켬 · 벽 가까이 끌면 벽 쪽으로 붙고 방향도 맞춰져요':'벽에 붙이기 끔 · 놓은 자리·방향 그대로 둬요')}
+document.getElementById('bSnap').onclick=()=>setSnap(!snapOn);document.getElementById('snapT').onclick=()=>setSnap(!snapOn);
+try{if(localStorage.getItem('wonsu_snap')==='0')setSnap(false,1)}catch(e){}
 
 
 // ---------- 컨셉 꾸미기 ----------
