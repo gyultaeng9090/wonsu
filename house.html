@@ -100,7 +100,7 @@ html,body{height:100%;overflow:hidden}
 .hpw{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50}.hpw.on{display:flex}
 .hpwb{width:320px;max-width:calc(100vw - 32px);background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:20px;display:grid;gap:12px}.hpwb b{text-align:center}
 .hpwb input{height:44px;background:#141414;border:1px solid #333;border-radius:6px;color:#ddd;padding:0 12px;font-size:16px}
-.hpwr{display:flex;justify-content:center;gap:8px}.hpwr button{height:36px;padding:0 16px;border-radius:6px;border:1px solid #b3121b;background:#b3121b;color:#fff;font:13px 'Noto Sans KR',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.hpwr .ghost{background:none;border-color:#444;color:#bbb}
+.hpwr{display:flex;justify-content:center;gap:8px}.hpwr button{height:36px;padding:0 16px;border-radius:6px;border:1px solid #b3121b;background:#b3121b;color:#fff;font:13px 'Noto Sans KR',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.hpwr .hpw-no{background:none;border-color:#444;color:#bbb}
 </style>
 </head>
 <body>
@@ -159,10 +159,10 @@ html,body{height:100%;overflow:hidden}
  </div>
 </div>
 <div class="msg" id="msg"></div>
-<div class="hpw" id="hpw"><div class="hpwb"><b>비밀번호</b><input id="hpwi" type="password" placeholder="저장하려면 비밀번호"><div class="hpwr"><button id="hpwx" class="ghost">취소</button><button id="hpwok">확인</button></div></div></div>
-<script src="house/cat.js?v=17"></script>
+<div class="hpw" id="hpw"><div class="hpwb"><b>비밀번호</b><input id="hpwi" type="password" placeholder="저장하려면 비밀번호"><div class="hpwr"><button id="hpwx" class="hpw-no">취소</button><button id="hpwok">확인</button></div></div></div>
+<script src="house/cat.js?v=18"></script>
 <script src="house/deco.js?v=6"></script>
-<script src="house/coh2.js?v=8"></script>
+<script src="house/coh2.js?v=9"></script>
 <script>
 (function(){
 const C=CAT.C,PRE=CAT.PRESET,LY=COH2_L[0];
