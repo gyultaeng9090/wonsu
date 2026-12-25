@@ -55,13 +55,14 @@ window.COH2=function(cv,LY){
   if(k==='balcony'){grid(6,D(c,.07));return}
   if(k==='bath'){grid(5,L(c,.06));return}
   const ln=D(c,.06);for(let Y=y;Y<y+d;Y++){if(Y%4===3)R(x,Y,w,1,ln);else{const row=Math.floor(Y/4),off=(row*11)%23;for(let X=x;X<x+w;X++)if((X-off+230)%23===0)R(X,Y,1,1,ln)}}}
+ const balNear=(x,w,y)=>rs.filter(b=>b.t==='balcony'&&b.x<x+w&&x<b.x+b.w).sort((a,b)=>Math.abs(a.y+a.d-y)-Math.abs(b.y+b.d-y))[0];
  function wallF(x,y,w,k,glass,wr,rr){const c=WL[k];const q=DSET&&glass!=='out'&&DSET[rkey(k,rr)];if(q&&q.wall!=null)DECO.draw(DECO.WALL,q.wall,g,x,y,w,wh,q.wp??-1);else R(x,y,w,wh,c);
   if(glass==='out'){const fr='#e6e7ea',fd='#cfd1d6',gy=y+3,gh=wh-10,gc='#e4eef3',gl='#c8d2d9',n=Math.max(2,Math.round(w/44)),pw=Math.floor((w-4)/n);R(x+1,gy-1,w-2,gh+2,fr);
    for(let i=0;i<n;i++){const px=x+2+i*pw,ww=pw-2;R(px,gy,ww,gh,gc);for(let k=px+2;k<px+ww-1;k+=4)R(k,gy+3,1,gh-3,gl);R(px,gy+3,ww,1,gl);R(px,gy+gh-3,ww,1,gl);if(i%2)R(px,gy,1,gh,fd)}
    R(x+1,gy+gh+1,w-2,1,fd);R(x,y+wh-3,w,3,D(c,.16));R(x,y+wh-3,w,1,D(c,.1));return}
-  if(glass){const fr='#e4e6e9',fd='#cfd2d7',gy=y+3,gh=wh-7,gx=wr?wr[0]:x+6,gw=wr?wr[1]-wr[0]:w-12,mid=gx+(gw>>1);floor(gx,gy-1,gw,gh+2,'balcony');
+  if(glass){const fr='#e4e6e9',fd='#cfd2d7',gy=y+3,gh=wh-7,gx=wr?wr[0]:x+6,gw=wr?wr[1]-wr[0]:w-12,mid=gx+(gw>>1);floor(gx,gy-1,gw,gh+2,'balcony',balNear(gx,gw,y));
    const pane=(px,pw,ty,col)=>{R(px,ty,pw,1,col);R(px,gy+gh,pw,1,col);R(px,ty,1,gy+gh-ty,col);R(px+pw-1,ty,1,gy+gh-ty,col)};
-   if(window.NODOOR){floor(gx,y-TI,gw,wh+TI,'balcony');const o0=y-TI,o1=y+wh,m=gx+(gw>>1),op=window.BST==='open',sh=op?Math.round((gw>>1)*.45):0;
+   if(window.NODOOR){floor(gx,y-TI,gw,wh+TI,'balcony',balNear(gx,gw,y));const o0=y-TI,o1=y+wh,m=gx+(gw>>1),op=window.BST==='open',sh=op?Math.round((gw>>1)*.45):0;
    const sash=(sx,sw,top,bot,col)=>{R(sx,top,sw,2,col);R(sx,bot-1,sw,2,col);R(sx,top,2,bot-top+1,col);R(sx+sw-2,top,2,bot-top+1,col)};
    R(gx,o1-1,gw,1,'#c3c6cb');R(gx,o1,gw,1,'#d9dbdf');
    const ax=gx+sh,aw=m-gx+2,bx=m-1,bw=gx+gw-m+1;
@@ -72,7 +73,7 @@ window.COH2=function(cv,LY){
  R(minx,miny,maxx-minx,maxy-miny,P.cap);
  for(const r of rs){wallF(r.x,r.y-wh,r.w,r.t,r.glass?(r.t==='balcony'?'out':1):0,r.wr,r);floor(r.x,r.y,r.w,r.d,r.t,r);if(r.y-wh-T===miny&&!/bath|entry/.test(r.t)&&!r.glass)win(r.x+(r.w>>1)-10+(r.wx||0),r.y-wh+3,20);
   if(r.t==='entry'){if(r.fd==='b'){const dx=r.x+(r.w>>1)-9;R(dx,r.y+r.d,18,T,D(P.wood,.05));R(dx+1,r.y+r.d,16,2,L(P.wood,.1))}else{const dx=r.x+(r.w>>1)-8,dy=r.y-wh;R(dx-1,dy+1,18,wh-3,P.wh);R(dx,dy+2,16,wh-4,P.wood);R(dx+1,dy+3,14,1,L(P.wood,.1));R(dx+12,dy+9,2,2,P.met)}R(r.x,r.y+(r.fd==='b'?r.d-6:0),r.w,1,D(FL.entry,.12))}}
- for(const dr of LY.doors){if(window.NODOOR&&dr.k==='balcony'&&dr.h>=20)continue;if(window.BOPEN2&&dr.k==='balcony'&&dr.h>=20){const fr='#e4e6e9',top=dr.y+TI,gy=top+3,gh=wh-7;floor(dr.x-1,dr.y,dr.w+2,dr.h,'balcony');const sl=dr.sl||1,px=sl>0?dr.x+dr.w-1:dr.x-dr.w+1,pw=dr.w+1,mc=sl>0?'#cfd2d7':fr,ty=sl>0?gy-2:gy+1;R(px,ty,pw,1,mc);R(px,gy+gh,pw,1,mc);R(px,ty,1,gy+gh-ty,mc);R(px+pw-1,ty,1,gy+gh-ty,mc);R(dr.x,dr.y+dr.h-2,dr.w,1,'#c3c6cb');continue}
+ for(const dr of LY.doors){if(window.NODOOR&&dr.k==='balcony'&&dr.h>=20)continue;if(window.BOPEN2&&dr.k==='balcony'&&dr.h>=20){const fr='#e4e6e9',top=dr.y+TI,gy=top+3,gh=wh-7;floor(dr.x-1,dr.y,dr.w+2,dr.h,'balcony',balNear(dr.x,dr.w,dr.y));const sl=dr.sl||1,px=sl>0?dr.x+dr.w-1:dr.x-dr.w+1,pw=dr.w+1,mc=sl>0?'#cfd2d7':fr,ty=sl>0?gy-2:gy+1;R(px,ty,pw,1,mc);R(px,gy+gh,pw,1,mc);R(px,ty,1,gy+gh-ty,mc);R(px+pw-1,ty,1,gy+gh-ty,mc);R(dr.x,dr.y+dr.h-2,dr.w,1,'#c3c6cb');continue}
   if(window.BCLOSED&&dr.k==='balcony'&&dr.h>=20)continue;floor(dr.x,dr.y,dr.w,dr.h,dr.k);if(dr.h>=20){if(dr.k==='balcony'){const fr='#e4e6e9',py=dr.y+TI+2,ph=dr.h-TI-6,pw=dr.w,px=dr.x+dr.w;R(px,py,pw,1,fr);R(px,py+ph,pw,1,fr);R(px+pw-1,py,1,ph,fr);R(px+1,py,1,ph,fr);R(dr.x,dr.y+dr.h-1,dr.w,1,'#c3c6cb')}}}
  if(DSET)for(const d of LY.doors){if(d.k==='balcony'||d.h<20||d.w<10)continue;const r=rs.find(r=>d.x>=r.x&&d.x+d.w<=r.x+r.w&&Math.abs(d.y+d.h-r.y)<=1);if(!r)continue;const q=DSET[rkey(r.t,r)];if(q&&q.door!=null)DECO.draw(DECO.DOOR,q.door,g,d.x+1,d.y+TI+3,d.w-2,d.h-TI-3,q.dp??-1)}
  // 문 디자인 (방문·욕실문·현관 가림막)
@@ -187,7 +188,14 @@ window.COH2=function(cv,LY){
    bath(r){const{x,y,w,d}=r;put('toilet',x+4,y+1);put('sink',x+18,y+1);put('tub',x+w-32,y+1)},
    balcony(r){const{x,y,w,d}=r;if(r.side==='a'){put('ac',x+w-22,y+1);put('stool',x+10,y+6)}else if(r.side==='b'){put('chair9',x+w-24,y+4)}else{put('washer',x+12,y+1);put('rack',x+34,y+3)}}};
   const rug0=F.rug;F.rug=(x,y,w,d,c)=>{PL.push({k:'_rug',x,y,w,d,c,r:0,z:0});rug0(x,y,w,d,c)};
-  if(window.PLACED){F.rug=rug0;for(const it of window.PLACED){if(it.k==='_plat'){flat.push(()=>obj(G=>{tileR(G,it.f??3,it.fp??-1,it.fs||1,it.x,it.y,it.w,it.d);G.fillStyle='rgba(40,32,56,.16)';G.fillRect(it.x,it.y,it.w,1);G.fillRect(it.x,it.y+it.d-1,it.w,1);G.fillRect(it.x,it.y,1,it.d);G.fillRect(it.x+it.w-1,it.y,1,it.d)},0));continue}if(it.k==='_rug'){rug0(it.x,it.y,it.w,it.d,it.c);continue}if(!C[it.k])continue;const[w,d]=fp(it.k,it.r||0),pi=it.pi??-1;if(it.z>0)items.push({y:it.sy,fn:G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y-it.z,false,pi),sh:null,fp:[it.x,it.y,w,d]});else add(it.x,it.y,w,d,G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y,false,pi))}}
+  if(window.PLACED){F.rug=rug0;for(const it of window.PLACED){if(it.k==='_plat'){flat.push(()=>obj(G=>{tileR(G,it.f??3,it.fp??-1,it.fs||1,it.x,it.y,it.w,it.d);G.fillStyle='rgba(40,32,56,.16)';G.fillRect(it.x,it.y,it.w,1);G.fillRect(it.x,it.y+it.d-1,it.w,1);G.fillRect(it.x,it.y,1,it.d);G.fillRect(it.x+it.w-1,it.y,1,it.d)},0));continue}if(it.k==='_rug'){rug0(it.x,it.y,it.w,it.d,it.c);continue}if(!C[it.k])continue;const[w,d]=fp(it.k,it.r||0),pi=it.pi??-1;if(it.z>0)items.push({y:it.sy,fn:G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y-it.z,false,pi),sh:null,fp:[it.x,it.y,w,d]});else add(it.x,it.y,w,d,G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y,false,pi))}
+    // 커튼 봉: 같은 벽에 나란히 걸린 커튼끼리 봉 하나로 잇기 (커튼 높이 맨 위 칸)
+    const cur=window.PLACED.filter(it=>/^curtain[1-6]?r?$/.test(it.k)&&!(it.r||0)&&!it.z).sort((a,b)=>a.y-b.y||a.x-b.x),used=new Set();
+    for(const a of cur){if(used.has(a))continue;const roomOf=it=>rs.find(r=>it.x>=r.x&&it.x<r.x+r.w&&it.y>=r.y-4&&it.y<r.y+r.d),ra=roomOf(a);const grp=cur.filter(b=>!used.has(b)&&b.y===a.y&&roomOf(b)===ra);if(grp.length<2)continue;grp.forEach(b=>used.add(b));
+     const x0=Math.min(...grp.map(b=>b.x))-1,x1=Math.max(...grp.map(b=>b.x+fp(b.k,0)[0]))+1,len=x1-x0,y0=a.y;
+     const m=CAT.M(len,2,'커튼 봉');m.mat='metal';m.b(1,0,28,len-2,2,1,'#9aa0aa');m.b(0,0,27,1,2,3,'#8a9099');m.b(len-1,0,27,1,2,3,'#8a9099');
+     items.push({y:y0+2.5,fn:G=>CAT.draw(G,m,0,x0,y0,false,-1),sh:null,fp:[x0,y0,len,2]})}
+   }
   else for(const r of rs)(r.ldk?NF.ldk:NF[r.t])(r);F.rug=rug0}
  else for(const r of rs)(r.ldk?furn.ldk:furn[r.t])(r);
  for(const d of (ND?[]:sideDoorsLater)){const room=rs.find(r=>(r.t==='sang'||r.t==='su')&&(r.x+r.w===d.x||r.x===d.x+TI));if(!room)continue;const left=room.x+room.w===d.x;const lw=d.h-2,x0=left?d.x-lw:d.x+TI,hy=d.y,c=DV.rd;

@@ -569,5 +569,5 @@ function adjH(k,cut,dz){const m=C[k];if(!m)return;const band=dz<0?-dz:0;for(cons
  ['tvstand',2,1],['tvstand3',2,1],['tvstand8',2,1],
  ['fridge',12,4],['fridge2',12,4],['fridge3',12,4],['fridge4',12,4],['fridge7',12,4],['fridge8',10,1],['fridge9',12,3],['fridge5',6,1],['fridge6',6,1],['fridge10',9,2]
 ].forEach(a=>adjH(...a));
-window.CAT={C,draw,rot,order,STYLE,tintC,P,L,D,PRESET,mkPreset};
+window.CAT={C,draw,rot,order,STYLE,tintC,P,L,D,PRESET,mkPreset,M};
 })();
