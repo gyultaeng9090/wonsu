@@ -113,12 +113,22 @@ html,body{height:100%;overflow:hidden}
 .hpwb{width:320px;max-width:calc(100vw - 32px);background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:20px;display:grid;gap:12px}.hpwb b{text-align:center}
 .hpwb input{height:44px;background:#141414;border:1px solid #333;border-radius:6px;color:#ddd;padding:0 12px;font-size:16px}
 .hpwr{display:flex;justify-content:center;gap:8px}.hpwr button{height:36px;padding:0 16px;border-radius:6px;border:1px solid #b3121b;background:#b3121b;color:#fff;font:13px 'Noto Sans KR',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.hpwr .hpw-no{background:none;border-color:#444;color:#bbb}
+
+.mode{display:flex;gap:8px}
+#chv{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;display:none}
+.lvmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1f1f1fee;border:1px solid #3a3a3a;border-radius:6px;padding:8px 16px;font-size:12px;color:#bbb;display:none;white-space:nowrap}
+body.live #chv{display:block}body.live .lvmsg.on{display:block}
+body.live #catCard,body.live .panel,body.live .who,body.live .zoom,body.live #ft,body.live .hint{display:none!important}
+body.live .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.live .vwrap{cursor:default}
+@media(max-width:700px){.mode{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
 <div class="top">
  <a class="back" href="index.html#home">← 원수</a>
- <div><div class="k">IF · SIMULATION</div><h1>한집 동거 꾸미기</h1></div>
+ <div><div class="k">IF · SIMULATION</div><h1>한집 동거</h1></div>
+ <div class="mode" id="mode"><button class="btn on" data-mode="live">같이 사는 중</button><button class="btn" data-mode="edit">꾸미기</button></div>
  <div class="who">
   <button class="btn" data-who="sang">상혁으로 꾸미기</button>
   <button class="btn" data-who="su">수연으로 꾸미기</button>
@@ -127,7 +137,7 @@ html,body{height:100%;overflow:hidden}
 <div class="main">
  <div class="stage">
   <div class="zoom" id="zoom"><button data-z="-1" aria-label="축소">−</button><span id="zv">100%</span><button data-z="1" aria-label="확대">+</button><button data-z="0" class="fit">맞춤</button></div>
-  <div class="vwrap" id="vwrap"><canvas id="view"></canvas>
+  <div class="vwrap" id="vwrap"><canvas id="view"></canvas><canvas id="chv"></canvas><div class="lvmsg" id="lvmsg">저장된 모습을 불러오는 중…</div>
   <div class="ft" id="ft"><button data-a="rot">회전</button><button data-a="col">색</button><button data-a="dup">복제</button><button data-a="del">삭제</button><div class="ftc" id="ftc"></div></div></div>
   <div class="hint">목록에서 끌어다 놓기 · 가구를 누르면 위에 회전·색·복제·삭제 버튼 · 벽 근처로 끌면 벽에 붙어요 · Ctrl+Z 되돌리기 · 같은 곳을 한 번 더 누르면 아래 가구 고르기 · 빈 바닥을 누르면 그 구역 바닥·벽지·문 바꾸기 · R 회전 · Delete 삭제<br>자기 방·자기 쪽 베란다 + 현관·거실·욕실·거실 베란다만 꾸밀 수 있어요</div>
  </div>
@@ -185,7 +195,7 @@ const OWN={sang:'sang',balcony_a:'sang',su:'su',balcony_b:'su'};
 const FURN=new Set(['bed','pcdesk','desk','chair','shelf','counter','fridge','dtable','stool','sofa','ctable','tvstand','shoes','umb','washer','rack','ac','tub','toilet','sink','curtain']);
 const CATS=[['침대','bed'],['책상','desk pcdesk'],['의자','chair'],['수납','shelf'],['주방','counter fridge'],['식탁','dtable'],['스툴','stool'],['소파','sofa'],['테이블','ctable'],['거실장','tvstand'],['현관','shoes umb'],['베란다','washer rack ac'],['욕실','tub toilet sink'],['침구','pillow duvet cushion'],['커튼','curtain'],['러그','_rug'],['조명·장식','=moodlamp floorlamp mirror tmirror clock calendar diffuser candle frame wallclock vase acctray'],['침실 소품','=cosmetic perfume coatstand teddy bigbear console pad hangrack hanger zabuton'],['책상 소품','=pencup pencase memo diary tablet headset webcam deskfan humid fileholder docpile calc'],['식물','=monstera rubber succulent bigplant plantshelf'],['주방 소품','=ricecooker microwave airfryer kettle cookpot pan coffeem beancan spice fruit delivery cupnoodle'],['생활','=trash tissue robot parcels mail keyhook sneakers dressshoes slippers broom recycle campchair bike'],['욕실 소품','=toothcup shampoo soap bathmat bscale tpholder'],['운동','=sandbag kettlebell foamroller yogamat glovehook protein shaker'],['회사','=binder receipts tumbler ecan idcard'],['크리스마스','=xtree xtreefull xtreemini wreath garland gifts stocking snowman poinsettia xcandle ginger nutcracker santahat cocoa xpillow xfireplace reindeer santa snowglobe candycane sled lantern cookies buche pinebasket'],['소품','*'],['세트','_set']];
 const fam=k=>k.replace(/(\d)r$/,'$1').replace(/\d+$/,'');
-let S={items:[],deco:{},who:'sang'},sel=null,area=null,seq=1,SC=2,ZM=0,INFO=null;
+let LIVE=false,S={items:[],deco:{},who:'sang'},sel=null,area=null,seq=1,SC=2,ZM=0,INFO=null;
 
 // ---------- 기본 상태 ----------
 function defaults(){window.PLACED=null;window.DECOSET={sang:{floor:1,wall:9},su:{floor:2,wall:7,wp:7},living:{floor:0,wall:2,door:1},entry:{floor:6,fp:3,wall:0,door:1},bath:{floor:8,wall:4,door:2},balcony_a:{floor:5},balcony_b:{floor:9},balcony_c:{floor:3}};
@@ -200,7 +210,7 @@ const inFp=(f,[x,y])=>{const[w,d]=size(f);return x>=f.x&&x<f.x+w&&y>=f.y&&y<f.y+
 function surf(f,[x,y]){if(f.k==='_rug')return 0;const q=rotM(f.k,f.r);let t=0;for(const b of q.bs){if(x-f.x>=b.x&&x-f.x<b.x+b.w&&y-f.y>=b.y&&y-f.y<b.y+b.d)t=Math.max(t,b.z+b.h)}return t}
 function roomAt(x,y){return INFO&&INFO.rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y-(r.t==='balcony'?0:0)&&y<r.y+r.d)}
 const rk=r=>r.t==='balcony'?'balcony_'+(r.side||'c'):r.t;
-const can=key=>!OWN[key]||OWN[key]===S.who;
+const can=key=>LIVE||!OWN[key]||OWN[key]===S.who;
 function itemArea(o){const r=roomAt(...ctr(o));return r?rk(r):null}
 
 // ---------- 그리기 ----------
@@ -498,8 +508,76 @@ window.__R=()=>render();
   for(const [g,x0,y0,w,h,k] of L){if(g.canvas.width!==off.width||g.canvas.height!==off.height)continue;const a=window.ANIM[k];if(!a)continue;const cur=a[(window.AF||0)%a.length];const cr=parseInt(cur.slice(1,3),16),cg=parseInt(cur.slice(3,5),16),cb=parseInt(cur.slice(5,7),16);
    for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const i=(y*W+x)*4;if(Math.abs(d[i]-cr)<3&&Math.abs(d[i+1]-cg)<3&&Math.abs(d[i+2]-cb)<3){const lk=INFO.rooms.some(r=>!can(rk(r))&&x>=r.x&&x<r.x+r.w&&y>=r.y-INFO.wh&&y<r.y+r.d);APX.push([x,y,k,lk])}}}window.__APN.push(APX.length,0)};
  let APX=[];setInterval(()=>{if(document.hidden||!APX.length)return;window.AF=(window.AF||0)+1;const f=window.AF;for(const [x,y,k,lk] of APX){const a=window.ANIM[k];og.fillStyle=a[f%a.length];og.fillRect(x,y,1,1);vg.imageSmoothingEnabled=false;vg.drawImage(off,x,y,1,1,x*SC,y*SC,SC,SC);if(lk){vg.fillStyle='#1f1f1f66';vg.fillRect(x*SC,y*SC,SC,SC)}}},220)}window.__S=()=>S;window.__H=()=>HS.length;window.__T=(a,i,w)=>{S.who=w||S.who;area=a;applyTheme(i)};
+
+// ---------- 같이 사는 중: 저장된 모습 위로 캐릭터가 돌아다님 ----------
+const chv=document.getElementById('chv'),cg=chv.getContext('2d'),lvmsg=document.getElementById('lvmsg');
+const SPR=new Image();SPR.src='house/chars.png?v=1';
+const FW=14,FH=21,FOOTX=7,FOOTY=20,SEG=20000,ZSEG=300000,HOP=980;
+let EDS=null,pulledEd=false,WALK=null,OCC=null,PCACHE=new Map(),lvTok=0;
+view.addEventListener('pointerdown',e=>{if(LIVE)e.stopImmediatePropagation()},{capture:true});
+const hsh=(...a)=>{let h=2166136261;for(const v of a){const t=String(v);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13}return(h>>>0)/4294967296};
+function baseFront(o){let b=o;for(let i=0;i<8&&b.p!=null;i++){const q=S.items.find(f=>f.id===b.p);if(!q)break;b=q}return b.y+size(b)[1]}
+function buildLive(){const W=off.width,H=off.height,G=2,gw=Math.ceil(W/G),gh=Math.ceil(H/G);
+ // 다닐 수 있는 바닥 (방 + 문)
+ const fr=new Uint8Array(W*H);const fill=(x0,y0,w,h,v)=>{for(let y=Math.max(0,y0);y<Math.min(H,y0+h);y++)for(let x=Math.max(0,x0);x<Math.min(W,x0+w);x++)fr[y*W+x]=v};
+ for(const r of INFO.rooms)fill(r.x,r.y,r.w,r.d,1);for(const d of INFO.doors)fill(d.x,d.y,d.w,d.h,1);
+ for(const o of S.items){if(isFlat(o)||o.z>0||o.p!=null)continue;const[w,d]=size(o);fill(o.x,o.y,w,d,0)}
+ const ps=new Int32Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=fr[y*W+x]?0:1;ps[(y+1)*(W+1)+x+1]=ps[y*(W+1)+x+1]+row}}
+ const blocked=(x0,y0,x1,y1)=>{if(x0<0||y0<0||x1>W||y1>H)return 1;return ps[y1*(W+1)+x1]-ps[y0*(W+1)+x1]-ps[y1*(W+1)+x0]+ps[y0*(W+1)+x0]};
+ const ok=new Uint8Array(gw*gh);for(let cy=0;cy<gh;cy++)for(let cx=0;cx<gw;cx++){const px=cx*G+1,py=cy*G+1;ok[cy*gw+cx]=!blocked(px-5,py-5,px+6,py+4)?2:!blocked(px-5,py-3,px+6,py+2)?1:0}
+ // 가림: 가구 없는 집과 비교해서 가구 픽셀마다 앞쪽 줄(y)을 기록
+ const t=document.createElement('canvas');t.width=W;t.height=H;const kp=window.PLACED,kc=window.__C;window.PLACED=[];COH2(t,LY);window.PLACED=kp;window.__C=kc;INFO=kc;
+ const a=off.getContext('2d').getImageData(0,0,W,H).data,b=t.getContext('2d').getImageData(0,0,W,H).data;
+ OCC=new Int16Array(W*H).fill(-1);
+ const list=S.items.filter(o=>!isFlat(o)).sort((p,q)=>order(p)-order(q));
+ for(const o of list){const bd=bounds(o),F=Math.round(baseFront(o));for(let y=Math.max(0,Math.floor(bd[1])-1);y<Math.min(H,Math.ceil(bd[3])+1);y++)for(let x=Math.max(0,Math.floor(bd[0]));x<Math.min(W,Math.ceil(bd[2]));x++){const i=(y*W+x)*4;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])OCC[y*W+x]=F}}
+ for(let i=0;i<gw*gh;i++){if(ok[i]!==2)continue;const px=(i%gw)*G+1,py=((i/gw)|0)*G+1;let n=0,h=0;for(let y=py-15;y<py;y++)for(let x=px-4;x<px+5;x++){if(x<0||y<0||x>=W||y>=H)continue;n++;if(OCC[y*W+x]>py)h++}if(h>n*.35)ok[i]=1}
+ // 가장 큰 덩어리만 (갇힌 칸 빼기)
+ const comp=new Int32Array(gw*gh).fill(-1);let best=-1,bn=0,cid=0;for(let i=0;i<gw*gh;i++){if(!ok[i]||comp[i]>=0)continue;const q=[i];comp[i]=cid;let n=0;while(q.length){const c=q.pop();n++;const x=c%gw,y=(c/gw)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const j=ny*gw+nx;if(ok[j]&&comp[j]<0){comp[j]=cid;q.push(j)}}}if(n>bn){bn=n;best=cid}cid++}
+ for(let i=0;i<gw*gh;i++)if(comp[i]!==best)ok[i]=0;
+ const zones={};for(const r of INFO.rooms){const k=rk(r);const L=zones[k]||(zones[k]=[]);for(let cy=0;cy<gh;cy++)for(let cx=0;cx<gw;cx++){const px=cx*G+1,py=cy*G+1;if(ok[cy*gw+cx]===2&&px>=r.x+3&&px<r.x+r.w-3&&py>=r.y+4&&py<r.y+r.d-2)L.push(cy*gw+cx)}}
+ WALK={G,gw,gh,ok,zones};PCACHE=new Map();}
+// 구역 고르기 (5분마다)
+const ZW={sang:[['sang',40],['living',30],['balcony_a',8],['balcony_c',6],['bath',6],['entry',3]],su:[['su',40],['living',30],['balcony_b',8],['balcony_c',6],['bath',6],['entry',3]]};
+function pickZ(c,zi){const L=ZW[c].filter(([k])=>WALK.zones[k]&&WALK.zones[k].length);const tot=L.reduce((s,v)=>s+v[1],0);let r=hsh(c,'z',zi)*tot;for(const[k,w]of L){if((r-=w)<0)return k}return L[0][0]}
+function zoneOf(c,zi){const z=pickZ(c,zi);if(c==='su'&&z==='bath'&&pickZ('sang',zi)==='bath')return'living';return z}
+function spot(c,n){for(let k=0;k<6;k++){if(k<5&&hsh(c,'stay',n-k)<.35)continue;const m=n-k,L=WALK.zones[zoneOf(c,Math.floor(m*SEG/ZSEG))];return L[Math.floor(hsh(c,'s',m)*L.length)]}return 0}
+function pathOf(c,n){const key=c+n;if(PCACHE.has(key))return PCACHE.get(key);const{G,gw,gh,ok}=WALK,s0=spot(c,n-1),s1=spot(c,n);let pts;
+ if(s0===s1)pts=[s0];else{const N=gw*gh,dist=new Int32Array(N).fill(1e9),prev=new Int32Array(N).fill(-2);dist[s0]=0;prev[s0]=-1;const B=[[s0]];
+  for(let cd=0;cd<B.length;cd++){const bk=B[cd];if(!bk)continue;for(let bi=0;bi<bk.length;bi++){const cI=bk[bi];if(dist[cI]!==cd)continue;if(cI===s1){cd=B.length;break}const x=cI%gw,y=(cI/gw)|0;
+   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const j=ny*gw+nx;if(!ok[j])continue;if(dx&&dy&&(!ok[y*gw+nx]||!ok[ny*gw+x]))continue;const nd=cd+(dx&&dy?3:2)+(ok[j]===1?12:0);if(nd<dist[j]){dist[j]=nd;prev[j]=cI;(B[nd]||(B[nd]=[])).push(j)}}}}
+  pts=[];if(prev[s1]===-2)pts=[s0];else{for(let c2=s1;c2!==-1;c2=prev[c2])pts.push(c2);pts.reverse()}}
+ const P=pts.map(i=>[(i%WALK.gw)*G+1,((i/WALK.gw)|0)*G+1]);const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+ const L=cum[cum.length-1],hops=L<1?0:Math.max(1,Math.min(Math.ceil(L/10),Math.floor((SEG-3000)/HOP)));const r={P,cum,L,hops};PCACHE.set(key,r);if(PCACHE.size>40)PCACHE.delete(PCACHE.keys().next().value);return r}
+function at(p,d){const{P,cum}=p;if(P.length===1||d<=0)return P[0];if(d>=p.L)return P[P.length-1];let i=1;while(cum[i]<d)i++;const k=(d-cum[i-1])/(cum[i]-cum[i-1]||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k]}
+function stateOf(c,now){const n=Math.floor(now/SEG),t=now-n*SEG;let p=pathOf(c,n);
+ if(p.hops&&t<p.hops*HOP){const i=Math.floor(t/HOP),k=(t-i*HOP)/HOP,step=p.L/p.hops;const a=at(p,i*step),b=at(p,(i+1)*step),pos=at(p,(i+k)*step);const back=(b[1]-a[1])<-Math.abs(b[0]-a[0])*.4;return{x:pos[0],y:pos[1],row:1,f:(back?7:0)+Math.min(6,Math.floor(k*7))}}
+ // 서 있기: 마지막으로 움직인 방향을 봄
+ let back=false;for(let m=n,g=0;g<6;m--,g++){const q=m===n?p:pathOf(c,m);if(q.hops){const st=q.L/q.hops,a=at(q,q.L-st),b=at(q,q.L);back=(b[1]-a[1])<-Math.abs(b[0]-a[0])*.4;break}}
+ const e=p.P[p.P.length-1];if(back)return{x:e[0],y:e[1],row:0,f:1};
+ const bl=now%4300,ph=hsh(c,'b',Math.floor(now/4300))*2000;const bt=bl-ph;return{x:e[0],y:e[1],row:0,f:bt>=0&&bt<1120?2+Math.floor(bt/140):0}}
+const tc=document.createElement('canvas');tc.width=FW;tc.height=FH;const tg=tc.getContext('2d');let SPD=null,lastKey='';
+function drawChars(){if(!LIVE||!WALK||!OCC||!SPR.complete)return;if(!SPD){const c=document.createElement('canvas');c.width=SPR.width;c.height=SPR.height;const g=c.getContext('2d');g.drawImage(SPR,0,0);SPD=g.getImageData(0,0,c.width,c.height)}
+ const now=Date.now(),W=off.width,list=['sang','su'].map((c,ci)=>({c,ci,...stateOf(c,now)}));list.sort((a,b)=>a.y-b.y);
+ const key=list.map(s=>[Math.round(s.x),Math.round(s.y),s.row,s.f].join()).join('|')+SC+chv.width;if(key===lastKey)return;lastKey=key;
+ cg.clearRect(0,0,chv.width,chv.height);cg.imageSmoothingEnabled=false;
+ for(const s of list){const fx=Math.round(s.x),fy=Math.round(s.y),ox=fx-FOOTX,oy=fy-FOOTY;
+  cg.fillStyle='#1f1f1f55';cg.fillRect((fx-4)*SC,fy*SC,8*SC,SC);
+  const id=tg.createImageData(FW,FH),sx=s.f*FW,sy=(s.ci*2+s.row)*FH;
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const si=((sy+y)*SPD.width+sx+x)*4;if(!SPD.data[si+3])continue;const hx=ox+x,hy=oy+y;if(hx>=0&&hy>=0&&hx<W&&hy<off.height&&OCC[hy*W+hx]>fy)continue;const di=(y*FW+x)*4;id.data[di]=SPD.data[si];id.data[di+1]=SPD.data[si+1];id.data[di+2]=SPD.data[si+2];id.data[di+3]=255}
+  tg.putImageData(id,0,0);cg.drawImage(tc,0,0,FW,FH,ox*SC,oy*SC,FW*SC,FH*SC)}}
+(function loop(){drawChars();requestAnimationFrame(loop)})();
+function syncChv(){if(chv.width!==view.width||chv.height!==view.height){chv.width=view.width;chv.height=view.height}chv.style.left=view.offsetLeft+'px';chv.style.top=view.offsetTop+'px';lastKey=''}
+function setMode(m){const on=m==='live';if(on===LIVE&&EDS!==null)return;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));document.body.classList.toggle('live',on);
+ if(on){EDS=S;LIVE=true;sel=null;area=null;ZM=0;WALK=null;OCC=null;S=defaults();render();syncChv();lvmsg.textContent='저장된 모습을 불러오는 중…';lvmsg.classList.add('on');const tk=++lvTok;
+  fetch(HURL+'?type=house').then(r=>r.json()).then(j=>{if(tk!==lvTok)return;unpack(j.house);render();lvmsg.classList.remove('on')}).catch(()=>{if(tk!==lvTok)return;lvmsg.textContent='저장된 모습을 불러오지 못해 기본 모습으로 보여요';setTimeout(()=>lvmsg.classList.remove('on'),2500)}).finally(()=>{if(tk!==lvTok)return;buildLive();syncChv()})}
+ else{lvTok++;LIVE=false;if(EDS)S=EDS;WALK=null;OCC=null;cg.clearRect(0,0,chv.width,chv.height);lvmsg.classList.remove('on');sel=null;area=null;render();if(!pulledEd){pulledEd=true;pull(null,true).then(n=>{if(n){HS=[];FS=[]}})}}}
+document.getElementById('mode').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)};
+{const r0=render;render=function(){r0();if(LIVE)syncChv()}}
+window.__LV=()=>({LIVE,walk:WALK&&WALK.ok.reduce((a,b)=>a+(b?1:0),0),zones:WALK&&Object.fromEntries(Object.entries(WALK.zones).map(([k,v])=>[k,v.length])),st:WALK&&['sang','su'].map(c=>stateOf(c,Date.now()))});
+window.__LVS=(c,t)=>stateOf(c,t);window.__LVT=t=>{const k=Date.now;Date.now=()=>t;lastKey='';drawChars();Date.now=k};
 S=defaults();try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.items){S=v;seq=Math.max(0,...S.items.map(o=>o.id||0),...S.items.map(o=>o.seq||0))+1}}catch(e){}
-{const _a=add,_d=dropAt;add=function(k){const n=S.items.length;_a(k);if(S.items.length!==n)rec(k)};dropAt=function(k,x,y){const n=S.items.length;_d(k,x,y);if(S.items.length!==n)rec(k)}}document.querySelector(`[data-who="${S.who}"]`).classList.add('on');showTab();render();addEventListener('resize',()=>render());pull(null,true).then(n=>{if(n){HS=[];FS=[]}});
+{const _a=add,_d=dropAt;add=function(k){const n=S.items.length;_a(k);if(S.items.length!==n)rec(k)};dropAt=function(k,x,y){const n=S.items.length;_d(k,x,y);if(S.items.length!==n)rec(k)}}document.querySelector(`[data-who="${S.who}"]`).classList.add('on');showTab();addEventListener('resize',()=>render());if(location.hash==='#edit')setMode('edit');else setMode('live');
 })();
 </script>
 </body>
