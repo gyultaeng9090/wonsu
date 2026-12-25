@@ -13,8 +13,9 @@
 
  // 날짜별로 고정되는 난수 (같은 날은 같은 하루)
  // 동네 시간은 빠르게 흐름: 실제 1초 = 동네 1분 (하루가 24분)
- const SPEED=60,T0=Date.now();
- const now=()=>new Date(T0+(Date.now()-T0)*SPEED);
+ const SPEED=60,EP=Date.UTC(2026,0,1)-9*3600e3;
+ // 모든 사람이 같은 화면을 보도록, 시작 시각을 고정해 동네 시간을 계산 (페이지를 연 시각과 상관없음)
+ const now=()=>new Date(EP+(Date.now()-EP)*SPEED);
  const dkey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
  const hash=n=>{n=Math.imul(n^0x5bd1e995,2654435761)>>>0;n^=n>>>15;n=Math.imul(n,2246822519)>>>0;n=(n^(n>>>13))>>>0;return n/4294967296};
  const pick=(arr,seed)=>arr[Math.floor(hash(seed)*arr.length)%arr.length];
@@ -69,12 +70,14 @@
   su:['오수연은 {p}에 도착했다. 예상 시간 그대로다.','오수연은 {p}에 들어갔다.','오수연은 {p} 문을 열기 전에 옷매무새를 정리했다.']};
  const CRS={sang:['원상혁은 횡단보도 앞에서 신호를 기다렸다. 발로 바닥을 툭툭 찼다.','원상혁은 옆 사람 우산 끝이 팔에 닿자 말없이 밀어냈다.','원상혁은 빨간불을 보고 혀를 찼다. 그래도 기다렸다.','원상혁은 신호 기다리며 목을 좌우로 꺾었다.'],
   su:['오수연은 횡단보도 앞에서 신호를 기다렸다. 남은 초를 셌다.','오수연은 차가 한 대도 없는데도 초록불을 기다렸다. 법이 있으니까.','오수연은 빨간불에 멈춰 서서 메일을 하나 보냈다.','오수연은 무단횡단하는 사람을 보고 미간을 좁혔다.']};
- const bags={};
- function draw(key,arr){let b=bags[key];if(!b||!b.q.length){const q=arr.slice();for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
-  if(b&&q.length>1&&q[q.length-1]===b.last){q.unshift(q.pop())}bags[key]=b={q,last:b&&b.last}}const s=b.q.pop();b.last=s;return s}
+ // 문장 고르기: 날짜·시각으로 정해지는 순서라 누가 봐도 같은 문장이 같은 때 나옴 (한 바퀴 돌기 전엔 반복 없음)
+ const sh=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return h};
+ const permC={};
+ function perm(n,seed){const ck=n+':'+seed;if(permC[ck])return permC[ck];const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(hash((seed+i*7919)>>>0)*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(Object.keys(permC).length>400)for(const k in permC)delete permC[k];return permC[ck]=a}
+ function draw(key,arr,day,idx){const n=arr.length,p=perm(n,(sh(key)^day)>>>0);return arr[p[((Math.floor(idx)%n)+n)%n]]}
  const fill=(s,p)=>s.replace(/\{p\}/g,p).replace(/\{로\}/g,ro(p));
  const pool=(who,q)=>T[who][q[2]+'@'+q[1]]||T[who][q[2]];
- const line=(who,q)=>{const P=pool(who,q);return draw(who+q[2]+q[1],P)};
+ const line=(who,q,day,idx)=>draw(who+q[2]+q[1],pool(who,q),day,idx);
  const MEET=[
   ['원상혁과 오수연이 {p}에서 마주쳤다. 공기가 싸늘해졌다.','오수연은 못 본 척 지나갔다.'],
   ['원상혁은 {p}에서 오수연을 발견했다. 혀를 찼다.','오수연은 들리게 한숨을 쉬었다.'],
@@ -94,7 +97,7 @@
   ['{p}에서 오수연이 원상혁 팔을 밀어내고 지나갔다.','원상혁이 돌아봤을 때 오수연은 이미 멀리 있었다.'],
   ['원상혁이 {p}에서 오수연 손에 들린 레시피 카드를 봤다.','코웃음 소리가 났다. 오수연은 카드를 가방 깊숙이 넣었다.'],
   ['{p}에서 원상혁이 오수연 어깨에 묻은 걸 털어 주려다 멈췄다.','오수연이 먼저 한 걸음 물러났다. 원상혁은 손을 주머니에 넣었다.']];
- const meetLine=p=>{const all=MEET.concat(MEETP[p]||[]);return draw('meet'+p,all)};
+ const meetLine=(p,day,idx)=>draw('meet'+p,MEET.concat(MEETP[p]||[]),day,idx);
  const MEETP={
   '편의점':[['{p} 계산대 줄에 둘이 앞뒤로 섰다.','원상혁이 뒤에서 일부러 크게 한숨을 쉬었다. 오수연은 계산을 더 천천히 했다.']],
   '마트':[['{p} 마지막 할인 상품을 둘이 동시에 집었다.','오수연이 가져갔다. 원상혁은 빈손으로 한참 서 있었다.']],
@@ -118,28 +121,13 @@
   if(rowsEl)rowsEl.innerHTML=meets.length?meets.slice(-3).map(x=>`<div class="row"><span>${x.t}</span><span>${x.p}</span></div>`).join(''):'<div class="row none"><span>아직 마주치지 않았다</span></div>'}
  function addMeet(t,p,live){if(meets.some(x=>x.t===t&&x.p===p))return false;meets.push({t,p});meets.sort((a,b)=>a.t<b.t?-1:1);drawMeets();return true}
 
- // 오늘 지금까지 있었던 일 미리 채우기
- (function backfill(){
-  const d=now(),m=d.getHours()*60+d.getMinutes(),ev=[];
-  const y=new Date(d.getTime()-864e5);
-  // 어제 저녁부터 지금까지 있었던 일 (어제 것은 -1440분)
-  for(const [day,off,until] of [[y,-1440,1440],[d,0,m]]){const k=dkey(day);
-   for(const who of ['sang','su']){const p=plan(who,day);p.forEach((q,i)=>{const end=p[i+1]?p[i+1][0]:1440;
-    if(q[0]>until)return;
-    if(q[0]>0)ev.push([q[0]+off,fill(draw('go'+who,GO[who]),q[1])]);
-    const n=Math.min(2,Math.floor((end-q[0])/40));
-    for(let j=1;j<=n;j++){const tt=q[0]+Math.round(j*(end-q[0])/(n+1));if(tt<=until)ev.push([tt+off,line(who,q)])}})}
-   // 일정상 같은 곳에 있었던 시간 = 마주침 (오늘 것만 횟수에 셈)
-   for(let t=1;t<=until;t+=5){const a=slotAt('sang',day,t),b=slotAt('su',day,t);if(a[1]===b[1]&&a[1]!=='상혁이네'&&a[1]!=='수연이네'){
-    const st=Math.max(a[0],b[0]);if(off===0)addMeet(mm2(st+3),a[1]);const L=meetLine(a[1]);ev.push([st+3+off,fill(L[0],a[1])]);ev.push([st+4+off,L[1]]);t=st+60}}}
-  ev.filter(e=>e[0]>m-1440).sort((x,z)=>x[0]-z[0]).slice(-14).forEach(e=>log(e[1],mm2((e[0]+1440)%1440)));
- })();
  drawMeets();
 
- // 상태값 (시간대 + 마주침 영향)
- const S={sang:{hp:80,md:50,ft:20,ir:60,hit:0},su:{hp:60,md:45,ft:30,ir:70,hit:0}};
+ // 상태값 (시간대 + 마주침 영향) — 마주침 영향도 시각으로 계산해서 모두 같은 값
+ const toM=t=>{const[h,mi]=t.split(':').map(Number);return h*60+mi};
  function stats(){const d=now(),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,k=dkey(d);
-  for(const who of ['sang','su']){const s=S[who],slot=slotAt(who,d,Math.floor(m))[2],day=Math.max(0,Math.min(1,(m-420)/900));
+  const hitOf=amt=>meets.reduce((a,x)=>{const dm=m-toM(x.t);return dm>=0?a+amt*Math.pow(.99,dm):a},0);
+  for(const who of ['sang','su']){const slot=slotAt(who,d,Math.floor(m))[2],day=Math.max(0,Math.min(1,(m-420)/900)),hit=hitOf(who==='sang'?14:17);
    const n=i=>(hash(k*13+i+Math.floor(m/10))-.5)*6;
    const base=who==='sang'?{hp:92-day*35,ft:15+day*55,md:55,ir:55}:{hp:75-day*30,ft:25+day*60,md:45,ir:62};
    if(slot==='sleep'){base.hp=95;base.ft=10}
@@ -148,38 +136,55 @@
    if(slot==='walk'||slot==='home'){base.md+=8;base.ir-=8}
    if(slot==='jog'){base.hp-=6;base.md+=4}
    if(slot==='dawn'){base.ft+=4}
-   s.hit*=.9995;
-   const v=[base.hp+n(1),base.md-s.hit*.6+n(2),base.ft+n(3),base.ir+s.hit+n(4)].map(x=>Math.max(3,Math.min(99,Math.round(x))));
+   const v=[base.hp+n(1),base.md-hit*.6+n(2),base.ft+n(3),base.ir+hit+n(4)].map(x=>Math.max(3,Math.min(99,Math.round(x))));
    v.forEach((x,i)=>{const b=$(`b-${who}-${i}`),e=$(`v-${who}-${i}`);if(b)b.style.width=x+'%';if(e)e.textContent=x})}}
 
- // 실시간 이동
+ // 실시간 이동 — 위치를 '일정 시작 후 지난 시간'으로 계산 (동네 1분 = 실제 1초, 걸음 25칸/초, 횡단보도에서 정해진 확률로 2초 대기)
  const ACT={sleep:'자는 중',morning:'아침 사는 중',gym:'훈련 중',lunch:'점심 해결 중',coach:'회원 지도 중',night:'밤 시간',home:'집에서 쉬는 중',work:'일하는 중',dawn:'일찍 일어난 중',jog:'조깅 중',shop:'장 보는 중',walk:'산책 중',extra:'주말 출근 중'};
- const live={};
- for(const who of ['sang','su']){const d=now(),s=slotAt(who,d,d.getHours()*60+d.getMinutes());live[who]={slot:s,x:POS[s[1]],to:POS[s[1]],wait:0,next:Date.now()+2000+hash(dkey(d)+who.length)*4000,crossed:{}};CHARS[who].x=live[who].x}
- let near=Math.abs(live.sang.x-live.su.x)<22;
- function place(who){const L=live[who];const s=L.slot;const moving=Math.abs(L.x-L.to)>1;
-  const pl=$('pl-'+who),ac=$('ac-'+who);if(pl)pl.textContent=moving?`${s[1]}${ro(s[1])} 가는 중`:s[1];if(ac)ac.textContent=moving?'걷는 중':ACT[s[2]]}
- let last=performance.now();
- function tick(t){const dt=Math.min(.25,(t-last)/1000);last=t;const d=now(),m=d.getHours()*60+d.getMinutes();
-  for(const who of ['sang','su']){const L=live[who],s=slotAt(who,d,m);
-   if(s!==L.slot&&(s[1]!==L.slot[1]||s[2]!==L.slot[2])){if(s[1]!==L.slot[1])log(fill(draw('go'+who,GO[who]),s[1]),hm(d));L.slot=s;L.to=POS[s[1]];L.crossed={}}
-   if(L.wait>0){L.wait-=dt}else if(Math.abs(L.x-L.to)>1){const dir=Math.sign(L.to-L.x);
-    for(const cx of CROSS){if(!L.crossed[cx]&&(L.x-cx)*(L.x+dir*25*dt-cx)<=0){L.crossed[cx]=1;if(hash(cx+m+who.length)<.45){L.wait=2;log(draw('cr'+who,CRS[who]),hm(d))}}}
-    if(L.wait<=0){L.x+=dir*Math.min(25*dt,Math.abs(L.to-L.x));if(Math.abs(L.x-L.to)<=1){L.x=L.to;log(fill(draw('ar'+who,ARR[who]),s[1]),hm(d));L.next=Date.now()+4000+Math.random()*4000}}}
-   CHARS[who].x=L.x;CHARS[who].inside=Math.abs(L.x-L.to)<=1&&ROOF[L.slot[1]]!=null;place(who);
-   if(Date.now()>L.next&&Math.abs(L.x-L.to)<=1){log(Math.random()<.08&&L.slot[2]!=='sleep'?draw('th'+who,T[who].think):line(who,L.slot),hm(d));L.next=Date.now()+5000+Math.random()*5000}}
-  // 마주침
-  const gap=Math.abs(live.sang.x-live.su.x);
-  if(gap<22&&!near){near=true;const p=nearest((live.sang.x+live.su.x)/2);
-   if(p!=='상혁이네'&&p!=='수연이네'&&addMeet(hm(d),p)){const L=meetLine(p);log(fill(L[0],p),hm(d));setTimeout(()=>log(L[1],hm(now())),2500);S.sang.hit+=18;S.su.hit+=22}}
-  if(gap>60)near=false;
-  requestAnimationFrame(tick)}
  const nearest=x=>{let b='',bd=1e9;for(const k in POS){const v=Math.abs(POS[k]-x);if(v<bd){bd=v;b=k}}return b};
+ const minOf=d=>d.getHours()*60+d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/6e4;
+ const dayStart=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ function routeSlot(who,day,i){const p=plan(who,day),s=p[i];let prev;if(i>0)prev=p[i-1];else{const py=plan(who,new Date(day.getTime()-864e5));prev=py[py.length-1]}
+  const from=POS[prev[1]],to=POS[s[1]],dir=Math.sign(to-from),ev=[];let t=0,x=from;
+  for(const cx of (dir>0?CROSS:[...CROSS].reverse())){if(dir===0||(cx-x)*dir<=0||(cx-to)*dir>=0)continue;t+=Math.abs(cx-x)/25;x=cx;const w=hash(cx+s[0]+who.length)<.45?2:0;ev.push({t,cx,w});t+=w}
+  return {s,prev,from,to,dir,ev,arr:t+Math.abs(to-x)/25,end:p[i+1]?p[i+1][0]:1440}}
+ function slotIdx(who,day,m){const p=plan(who,day);let i=0;for(let j=0;j<p.length;j++)if(p[j][0]<=m)i=j;return i}
+ function xAt(R,el){let t=el,x=R.from;for(const e of R.ev){const d1=Math.abs(e.cx-x);if(t*25<=d1)return x+R.dir*t*25;t-=d1/25;x=e.cx;if(t<=e.w)return x;t-=e.w}return t*25>=Math.abs(R.to-x)?R.to:x+R.dir*t*25}
+ const posAt=(who,day,m)=>{const R=routeSlot(who,day,slotIdx(who,day,m));return {R,x:xAt(R,m-R.s[0])}};
+ // 하루 동안의 마주침 (둘의 위치를 계산해서 22칸 안으로 가까워진 순간) — 날짜별로 한 번만 계산
+ const meetC={};
+ function meetsOf(day){const k=dkey(day);if(meetC[k])return meetC[k];const out=[];let near=true;
+  for(let t=0;t<1440;t+=.25){const g=Math.abs(posAt('sang',day,t).x-posAt('su',day,t).x);
+   if(g<22&&!near){near=true;const pl=nearest((posAt('sang',day,t).x+posAt('su',day,t).x)/2);if(pl!=='상혁이네'&&pl!=='수연이네')out.push({t,p:pl})}
+   if(g>60)near=false}
+  for(const k2 in meetC)delete meetC[k2];return meetC[k]=out}
+ // 하루의 모든 일(이동·횡단보도·도착·평소 행동·마주침)을 시각과 함께 만들기 — 실시간 화면과 미리 채우는 기록이 같은 규칙을 씀
+ const evC={};
+ function eventsOf(day){const k=dkey(day);if(evC[k])return evC[k];const ev=[];
+  for(const who of ['sang','su']){const p=plan(who,day),off=who==='su'?3:0;
+   p.forEach((q,i)=>{const R=routeSlot(who,day,i),s0=q[0];
+    if(s0>0&&q[1]!==R.prev[1])ev.push({t:s0,x:fill(draw('go'+who,GO[who],k,s0),q[1])});
+    for(const e of R.ev)if(e.w)ev.push({t:s0+e.t,x:draw('cr'+who,CRS[who],k,s0+e.cx)});
+    if(R.from!==R.to)ev.push({t:s0+R.arr,x:fill(draw('ar'+who,ARR[who],k,s0),q[1])});
+    for(let j=Math.floor((s0+R.arr+4+off)/7)+1;7*j-off<R.end;j++){const t=7*j-off;if(t<=s0+R.arr+4)continue;
+     const th=hash(j*31+k+who.length)<.08&&q[2]!=='sleep';ev.push({t,x:th?draw('th'+who,T[who].think,k,j):line(who,q,k,j)})}})}
+  meetsOf(day).forEach(M=>{const L=meetLine(M.p,k,Math.floor(M.t));ev.push({t:M.t,x:fill(L[0],M.p),meet:M});ev.push({t:M.t+2.5,x:L[1]})});
+  ev.sort((a,b)=>a.t-b.t);for(const k2 in evC)delete evC[k2];return evC[k]=ev}
+ // 처음 열었을 때: 어제 저녁부터 지금까지 있었던 일 채우기 (가장 최근 20개)
+ let lastT;(function backfill(){const d=now(),day=dayStart(d),m=minOf(d),y=new Date(day.getTime()-864e5);
+  const all=eventsOf(y).map(e=>({...e,t:e.t-1440})).concat(eventsOf(day).filter(e=>e.t<=m));
+  meets=[];eventsOf(day).forEach(e=>{if(e.meet&&e.t<=m)meets.push({t:mm2(Math.floor(e.t)),p:e.meet.p})});drawMeets();
+  all.slice(-20).forEach(e=>log(e.x,mm2((Math.floor(e.t)+1440)%1440)));lastT={k:dkey(day),m}})();
+ function place(who,R,moving){const s=R.s;const pl=$('pl-'+who),ac=$('ac-'+who);if(pl)pl.textContent=moving?`${s[1]}${ro(s[1])} 가는 중`:s[1];if(ac)ac.textContent=moving?'걷는 중':ACT[s[2]]}
+ function tick(){const d=now(),day=dayStart(d),k=dkey(day),m=minOf(d);
+  if(lastT.k!==k){lastT={k,m:-1};meets=[];drawMeets();log('— 새 하루가 시작됐다 —',hm(d))}
+  for(const e of eventsOf(day)){if(e.t>lastT.m&&e.t<=m){log(e.x,mm2(Math.floor(e.t)));if(e.meet&&addMeet(mm2(Math.floor(e.t)),e.meet.p)){}}}
+  lastT.m=m;
+  for(const who of ['sang','su']){const P=posAt(who,day,m),moving=Math.abs(P.x-P.R.to)>1;CHARS[who].x=P.x;CHARS[who].inside=!moving&&ROOF[P.R.s[1]]!=null;place(who,P.R,moving)}
+  requestAnimationFrame(tick)}
  requestAnimationFrame(tick);
 
  // 시계·상태 매초
  const clk=$('clock');
  setInterval(()=>{if(clk)clk.textContent=hm(now());stats()},250);if(clk)clk.textContent=hm(now());stats();
- // 날짜가 바뀌면 새 하루로
- let day0=dkey(now());setInterval(()=>{const d=now();if(dkey(d)!==day0){day0=dkey(d);meets=[];drawMeets();log('— 새 하루가 시작됐다 —',hm(d))}},500);
 })();

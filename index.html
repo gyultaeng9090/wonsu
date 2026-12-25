@@ -512,7 +512,7 @@ body{min-height:900px}
 .pf-b:hover,.lb button:hover{border-color:var(--red);color:#fff}
 
 .qtop button,.qbtn button,.qadd button,.qpwr button,.ge-f button,.ck-bb button,.ge-open,.ge-gb button,button.ghost,.rcpt .rc-add button,.rc-tabs button,.ge-tabs button,.tc-tabs button,.tabs button,.sim .tabs button{padding-top:1px;padding-bottom:0}
-.ck-cat{padding-top:2px;padding-bottom:0}
+.ck-cat{padding-top:0;padding-bottom:1px}
 .rc-tabs button.on{padding-top:1px;padding-bottom:0}
 .sim .tabs button{padding-top:0;padding-bottom:0}
 
@@ -802,7 +802,7 @@ const GAL={"diy": [], "token": [], "frame": [{"src": "gallery/pair/pair05.jpg", 
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261211a" defer></script><script src="sim.js?v=20261206a" defer></script>
+<script src="gal-edit.js?v=20261211a" defer></script><script src="sim.js?v=20261225a" defer></script>
 <script>(function(){const i=document.getElementById('pf-img'),g=document.getElementById('pf-bg');if(!i||!g)return;const up=()=>{const u=i.currentSrc||i.src;if(u){g.style.backgroundImage='url("'+u+'")';g.classList.add('on')}};i.addEventListener('load',up);if(i.complete)up();new MutationObserver(up).observe(i,{attributes:true,attributeFilter:['src']})})();</script>
 </body>
 </html>
