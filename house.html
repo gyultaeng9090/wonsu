@@ -691,9 +691,9 @@ function eventsOf(n){const out=[],t0=n*SEG;
 const lvlog=document.getElementById('lvlog'),lvclock=document.getElementById('lvclock'),lvphase=document.getElementById('lvphase');let LOGN=null;
 function logLi(e){const li=document.createElement('li');li.innerHTML=`<span class="tm">${hm(e.t)}</span><span class="lm">${e.txt}</span>`;return li}
 let LRECENT=[];const first=t=>t.split('. ')[0];function dedupe(e){if(e.gen){const rb=LRECENT.slice(-30).map(first);let a=0;while(a<40&&(LRECENT.includes(e.txt)||(a<12&&rb.includes(first(e.txt))))){a++;e.txt=e.gen(a)}}LRECENT.push(e.txt);if(LRECENT.length>200)LRECENT.shift();return e}
-function logInit(){lvlog.innerHTML='';LRECENT=[];const now=Date.now(),n=Math.floor(now/SEG);const all=[];for(let m=n-150;m<=n;m++)for(const e of eventsOf(m))if(e.t<=now)all.push(e);all.sort((a,b)=>a.t-b.t);all.forEach(dedupe);for(const e of all.slice(-40))lvlog.prepend(logLi(e));LOGN={n,shown:new Set(all.filter(e=>e.t<=now).map(e=>e.t+e.txt))}}
+function logInit(){lvlog.innerHTML='';LRECENT=[];const now=Date.now(),n=Math.floor(now/SEG);const all=[];for(let m=n-150;m<=n;m++)for(const e of eventsOf(m))if(e.t<=now)all.push(e);all.sort((a,b)=>a.t-b.t);all.forEach(dedupe);for(const e of all.slice(-40))lvlog.prepend(logLi(e));LOGN={n,shown:new Set(all.filter(e=>e.t<=now).map(e=>e.t+e.c))}}
 function logTick(){if(!LIVE||!WALK)return;const now=Date.now();lvclock.textContent=hm(now);const m=simMin(now)/60;lvphase.textContent=m>=22||m<5?'밤':m<7?'새벽':m<11?'아침':m<17?'낮':'저녁';
- if(!LOGN)return;const n=Math.floor(now/SEG);for(let k=LOGN.n-1;k<=n;k++)for(const e of eventsOf(k)){const id=e.t+e.txt;if(e.t<=now&&!LOGN.shown.has(id)){LOGN.shown.add(id);lvlog.prepend(logLi(dedupe(e)));while(lvlog.children.length>60)lvlog.lastChild.remove()}}LOGN.n=n;updChips()}
+ if(!LOGN)return;const n=Math.floor(now/SEG);for(let k=LOGN.n-1;k<=n;k++)for(const e of eventsOf(k)){const id=e.t+e.c;if(e.t<=now&&!LOGN.shown.has(id)){LOGN.shown.add(id);lvlog.prepend(logLi(dedupe(e)));while(lvlog.children.length>60)lvlog.lastChild.remove()}}LOGN.n=n;updChips()}
 setInterval(()=>{logTick();fillCard()},1000);
 // ---------- 캐릭터 카드 ----------
 const lvcard=document.getElementById('lvcard');let cardC=null,cardAnchor=null;
