@@ -1,3 +1,28 @@
+// ===== 러그 무늬 (12/27) =====
+window.RUGPAT=function(G,x,y,w,d,c,s){
+ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),tx=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+ const Lt=(h,t)=>tx(hx(h).map(v=>v+(255-v)*t)),Dk=(h,t)=>tx(hx(h).map(v=>v*(1-t)));
+ const a=Lt(c,.12),b=Dk(c,.12),e=Dk(c,.24),cr=Lt(c,.55);
+ const F=(i,j,ww,hh,col)=>{if(ww>0&&hh>0){G.fillStyle=col;G.fillRect(x+i,y+j,ww,hh)}};
+ const P=(i,j,col)=>F(i,j,1,1,col);const cx=(w-1)/2,cy=(d-1)/2;
+ const ell=(rx,ry,col,inset=0)=>{for(let j=0;j<d;j++){const v=(j+.5-d/2)/(d/2-inset);if(Math.abs(v)>1)continue;const hw=Math.round((w/2-inset)*Math.sqrt(1-v*v));F(Math.round(w/2-hw),j,hw*2,1,col)}};
+ switch(s){
+ case 'plain':F(0,0,w,d,c);F(0,d-1,w,1,b);break;
+ case 'stripe':F(0,0,w,d,c);for(let j=3;j<d-2;j+=4){const k=Math.round(j);F(0,k,w,1,(Math.floor(j/4)%2)?b:a)}F(0,0,w,1,b);F(0,d-1,w,1,b);break;
+ case 'check':F(0,0,w,d,a);for(let i=0;i<w;i++)for(let j=0;j<d;j++){const ci=Math.floor(Math.abs(i-cx)/4)%2===0,cj=Math.floor(Math.abs(j-cy)/4)%2===0;if(ci&&cj)P(i,j,b);else if(ci||cj)P(i,j,c)}break;
+ case 'persian':F(0,0,w,d,e);F(1,1,w-2,d-2,a);F(2,2,w-4,d-4,b);F(4,4,w-8,d-8,c);for(let i=4;i<w-4;i+=3){P(i,3,a);P(w-1-i,d-4,a)}for(let j=4;j<d-4;j+=3){P(3,j,a);P(w-4,d-1-j,a)}
+  {const lr=w>=d,L0=lr?w-8:d-8,S0=lr?d-8:w-8,n=Math.max(1,Math.round(L0/S0/1.5)),r=Math.max(2,Math.floor(S0/2*.78));for(let k=0;k<n;k++){const mc=4+L0*(k+.5)/n-.5;const mx=lr?mc:cx,my=lr?cy:mc;for(let i=4;i<w-4;i++)for(let j=4;j<d-4;j++){const m=Math.abs(i-mx)+Math.abs(j-my);if(m<=r)P(i,j,m<=r*.45?b:(m>r-1.2?e:a))}}}
+  [[5,5],[w-8,5],[5,d-8],[w-8,d-8]].forEach(([i,j])=>{F(i,j,3,3,a);P(i+1,j+1,e)});break;
+ case 'round':ell(0,0,b);ell(0,0,c,1);ell(0,0,a,Math.max(3,Math.round(Math.min(w,d)*.16)));ell(0,0,c,Math.max(4,Math.round(Math.min(w,d)*.16))+1);ell(0,0,b,Math.round(Math.min(w,d)*.36));break;
+ case 'beni':{const base='#ebe4d8';F(0,0,w,d,base);const p=8;for(let i=0;i<w;i++)for(let j=2;j<d-2;j++){const u=Math.round(i-cx),v=Math.round(j-cy);if(((u+v)%p+p)%p===0||((u-v)%p+p)%p===0)P(i,j,c)}for(let i=0;i<w;i+=2){P(i,0,base);P(i,1,Dk(base,.1));P(i,d-1,base);P(i,d-2,Dk(base,.1))}break}
+ case 'zigzag':{F(0,0,w,d,c);const zz=(by,col)=>{for(let i=0;i<w;i++){const t=Math.abs(((Math.round(i-cx)%6)+6)%6-3);const yy=by-1+t-1;if(yy>=1&&yy<d-1)P(i,yy,col)}};const m=Math.round(cy);for(let k=0;;k++){const off=k*8;if(m-off<2&&m+off>d-3)break;const col=k===0?e:(k%2?a:b);if(m+off<=d-3)zz(m+off,col);if(k&&m-off>=2)zz(m-off,col)}F(0,0,w,1,b);F(0,d-1,w,1,b);break}
+ case 'wave':{F(0,0,w,d,c);const m=Math.round(cy);const wv=(by,col)=>{for(let i=0;i<w;i++){const t=[0,0,1,1,1,0,0,-1,-1,-1][((Math.round(i-cx)%10)+10)%10];P(i,by+t,col)}};for(let k=0;;k++){const off=k*5;if(m-off<2&&m+off>d-3)break;const col=k%2?b:a;if(m+off<=d-3)wv(m+off,col);if(k&&m-off>=2)wv(m-off,col)}break}
+ case 'dots':{F(0,0,w,d,c);const dc=Lt(c,.3);for(let i=0;i<w-1;i++)for(let j=0;j<d-1;j++){const u=Math.round(i-cx+.5),v=Math.round(j-cy+.5);if(((u%6)+6)%6===0&&((v%6)+6)%6===0&&(((u+v)/6)%2+2)%2===0)F(i,j,2,2,dc)}F(0,d-1,w,1,b);break}
+ case 'fringe':{const lr=w>=d;if(lr){F(2,0,w-4,d,c);F(4,0,1,d,cr);F(5,0,1,d,b);F(w-5,0,1,d,cr);F(w-6,0,1,d,b);for(let j=0;j<d;j+=2){F(0,j,2,1,cr);F(w-2,j,2,1,cr)}}else{F(0,2,w,d-4,c);F(0,4,w,1,cr);F(0,5,w,1,b);F(0,d-5,w,1,cr);F(0,d-6,w,1,b);for(let i=0;i<w;i+=2){F(i,0,1,2,cr);F(i,d-2,1,2,cr)}}break}
+ case 'grid':F(0,0,w,d,c);for(let i=0;i<w;i++)if(((Math.round(i-cx)%8)+8)%8===0)F(i,0,1,d,a);for(let j=0;j<d;j++)if(((Math.round(j-cy)%8)+8)%8===0)F(0,j,w,1,a);F(0,0,w,1,b);F(0,d-1,w,1,b);F(0,0,1,d,b);F(w-1,0,1,d,b);break;
+ default:F(0,0,w,d,c);F(2,2,w-4,d-4,Lt(c,.06));}
+};
+
 (function(){
 const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 function toHsl([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b);let h=0,s=0,l=(M+m)/2;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
@@ -188,7 +213,7 @@ window.COH2=function(cv,LY){
    bath(r){const{x,y,w,d}=r;put('toilet',x+4,y+1);put('sink',x+18,y+1);put('tub',x+w-32,y+1)},
    balcony(r){const{x,y,w,d}=r;if(r.side==='a'){put('ac',x+w-22,y+1);put('stool',x+10,y+6)}else if(r.side==='b'){put('chair9',x+w-24,y+4)}else{put('washer',x+12,y+1);put('rack',x+34,y+3)}}};
   const rug0=F.rug;F.rug=(x,y,w,d,c)=>{PL.push({k:'_rug',x,y,w,d,c,r:0,z:0});rug0(x,y,w,d,c)};
-  if(window.PLACED){F.rug=rug0;for(const it of window.PLACED){if(it.k==='_plat'){flat.push(()=>obj(G=>{tileR(G,it.f??3,it.fp??-1,it.fs||1,it.x,it.y,it.w,it.d);G.fillStyle='rgba(40,32,56,.16)';G.fillRect(it.x,it.y,it.w,1);G.fillRect(it.x,it.y+it.d-1,it.w,1);G.fillRect(it.x,it.y,1,it.d);G.fillRect(it.x+it.w-1,it.y,1,it.d)},0));continue}if(it.k==='_rug'){rug0(it.x,it.y,it.w,it.d,it.c);continue}if(!C[it.k])continue;const[w,d]=fp(it.k,it.r||0),pi=it.pi??-1;if(it.z>0)items.push({y:it.sy,fn:G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y-it.z,false,pi),sh:null,fp:[it.x,it.y,w,d]});else add(it.x,it.y,w,d,G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y,false,pi))}
+  if(window.PLACED){F.rug=rug0;for(const it of window.PLACED){if(it.k==='_plat'){flat.push(()=>obj(G=>{tileR(G,it.f??3,it.fp??-1,it.fs||1,it.x,it.y,it.w,it.d);G.fillStyle='rgba(40,32,56,.16)';G.fillRect(it.x,it.y,it.w,1);G.fillRect(it.x,it.y+it.d-1,it.w,1);G.fillRect(it.x,it.y,1,it.d);G.fillRect(it.x+it.w-1,it.y,1,it.d)},0));continue}if(it.k==='_rug'){if(it.rs){const q=it;flat.push(()=>obj(G=>RUGPAT(G,q.x,q.y,q.w,q.d,q.c,q.rs),0))}else rug0(it.x,it.y,it.w,it.d,it.c);continue}if(!C[it.k])continue;const[w,d]=fp(it.k,it.r||0),pi=it.pi??-1;if(it.z>0)items.push({y:it.sy,fn:G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y-it.z,false,pi),sh:null,fp:[it.x,it.y,w,d]});else add(it.x,it.y,w,d,G=>CAT.draw(G,C[it.k],it.r||0,it.x,it.y,false,pi))}
     // 커튼 봉: 같은 벽에 나란히 걸린 커튼끼리 봉 하나로 잇기 (커튼 높이 맨 위 칸)
     const cur=window.PLACED.filter(it=>/^curtain[1-6]?r?$/.test(it.k)&&!(it.r||0)&&!it.z).sort((a,b)=>a.y-b.y||a.x-b.x),used=new Set();
     for(const a of cur){if(used.has(a))continue;const roomOf=it=>rs.find(r=>it.x>=r.x&&it.x<r.x+r.w&&it.y>=r.y-4&&it.y<r.y+r.d),ra=roomOf(a);const grp=cur.filter(b=>!used.has(b)&&b.y===a.y&&roomOf(b)===ra);if(grp.length<2)continue;grp.forEach(b=>used.add(b));
