@@ -571,6 +571,29 @@ button.ghost:hover,.ge-open:hover,.ge-gb button:hover,.rcpt .rc-add button:hover
 .pls2>*{min-width:0}
 .ck-hd,.ck-hd *{word-break:keep-all}
 @media (max-width:400px){.ck-th,.ck-row{grid-template-columns:14px repeat(5,12px) minmax(0,1fr) repeat(5,12px) 14px;gap:1px}.ck-t{word-break:keep-all;font-size:11px;line-height:1.35}.ck-c{width:11px;height:11px}.bls .bp{width:min(230px,100%)}.lpbox{overflow:hidden}.ph .k{letter-spacing:3px;text-indent:3px;white-space:nowrap}.ph h2{font-size:clamp(34px,11.5vw,52px)}.rc-tabs{gap:2px;flex-wrap:nowrap}.rc-tabs button{padding-left:8px;padding-right:8px;white-space:nowrap;flex:none}}
+
+/* 모바일 메뉴 (시안 1) */
+.mnav,.mmenu{display:none}
+@media (max-width:1100px){
+ .side{display:none!important}
+ .mnav{display:flex;position:sticky;top:0;z-index:40;height:56px;align-items:center;justify-content:space-between;padding:0 16px;background:#1b1b1bf2;border-bottom:1px solid #2a2a2a}
+ .mnav img{width:34px;display:block}
+ .mbtn{height:40px;display:flex;align-items:center;font:600 12px var(--mono);letter-spacing:3px;padding-left:3px;color:#ccc;background:none;border:0;cursor:pointer}
+ .mbtn span{display:block;line-height:1;padding:5px 0 4px;border-bottom:2px solid #b3121b;transform:translateY(-2px)}
+ .mmenu .mbtn span{transform:translateY(-3px)}
+ .mmenu{display:block;position:fixed;inset:0;z-index:90;background:#161616;overflow-y:auto;padding:8px 16px 40px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+ .mmenu.on{opacity:1;visibility:visible}
+ .mmenu .mtop{display:flex;justify-content:space-between;align-items:center;height:40px;margin:0 0 28px}
+ .mmenu .ml{max-width:360px;margin:0 auto;padding:0 18px}
+ .mmenu .mtop img{width:34px}
+ .mmenu .mg{display:flex;align-items:baseline;gap:14px;font-size:22px;font-weight:700;color:#ddd;padding:9px 0;transform:translateY(8px);opacity:0;transition:transform .35s,opacity .35s}
+ .mmenu.on .mg{transform:none;opacity:1}
+ .mmenu .mg i{font:11px var(--mono);font-style:normal;color:#b3121b;width:20px;flex:none}
+ .mmenu .ms{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 0 8px 34px}
+ .mmenu .ms a{font-size:13px;color:#888;padding:3px 0}
+ .mmenu a.on{color:#ff4b52}
+ body.mlock{overflow:hidden}
+}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -601,6 +624,7 @@ button.ghost:hover,.ge-open:hover,.ge-gb button:hover,.rcpt .rc-add button:hover
 #intro .ed{position:absolute;left:0;width:100%;height:2px;background:#b3121b;top:100%;z-index:8;opacity:0}
 #intro .skip{position:absolute;right:clamp(16px,2.4vw,36px);bottom:clamp(16px,2.4vw,32px);height:32px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.2em;text-indent:.2em;color:#8d8882;background:none;border:0;border-bottom:1px solid #b3121b;cursor:pointer;font-family:inherit;z-index:9}
 #intro .skip:hover{color:#ece9e4}
+@media (max-width:699px){#intro .tt{left:50%;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;align-items:center}#intro .tt .h{justify-content:center}#intro .bar{transform-origin:center}#intro .s1{padding-left:.3em}#intro .s2{padding-left:.4em;box-sizing:content-box}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <div id="intro" aria-hidden="true">
@@ -655,7 +679,7 @@ button.ghost:hover,.ge-open:hover,.ge-gb button:hover,.rcpt .rc-add button:hover
  a(GW,[{transform:'translate(-50%,-50%) scale(1.08)',opacity:.4},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:1200,delay:T2,easing:E.out});
  // 5. 7번 구성으로: 글자는 오른쪽으로 크게, 제목 등장
  const T3=T2+1150;
- a(GW,[{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(calc(-50% + '+Math.round(W*.27)+'px),-50%) scale(1.55)'}],{duration:1300,delay:T3,easing:E.io});
+ a(GW,W<700?[{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(1.22)',opacity:.5}]:[{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(calc(-50% + '+Math.round(W*.27)+'px),-50%) scale(1.55)'}],{duration:1300,delay:T3,easing:E.io});
  a(q('.bar'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:600,delay:T3+450,easing:E.out});
  [...I.querySelectorAll('.h span')].forEach((s,i)=>a(s,[{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:900,delay:T3+600+i*110,easing:E.out}));
  a(q('.s1'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:700,delay:T3+1050,easing:E.out});
@@ -686,7 +710,7 @@ button.ghost:hover,.ge-open:hover,.ge-gb button:hover,.rcpt .rc-add button:hover
   els.forEach(e=>e.style.visibility='');
   false&&els.forEach((e,i)=>e.animate([{transform:'translateY(16px)'},{transform:'none'}],{duration:1300,delay:d+250+Math.min(i,6)*70,easing:E.out,fill:'backwards'}));
   // 인트로: 글자와 敵이 위로 흩어지며 어둠이 걷힘
-  q('.tt').animate([{opacity:1,transform:'translateY(-50%)'},{opacity:0,transform:'translateY(calc(-50% - 22px))'}],{duration:520,delay:d,easing:E.out,fill:'forwards'});
+  q('.tt').animate(W<700?[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,calc(-50% - 22px))'}]:[{opacity:1,transform:'translateY(-50%)'},{opacity:0,transform:'translateY(calc(-50% - 22px))'}],{duration:520,delay:d,easing:E.out,fill:'forwards'});
   GW.animate([{opacity:1},{opacity:0}],{duration:800,delay:d,easing:'ease-in',fill:'forwards'});
   q('.skip').animate([{opacity:1},{opacity:0}],{duration:300,delay:d,fill:'forwards'});
   I.style.willChange='opacity,transform';I.animate([{opacity:1},{opacity:0}],{duration:1100,delay:d+420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
@@ -937,5 +961,23 @@ route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p
 
 <script src="gal-edit.js?v=20261211a" defer></script><script src="sim.js?v=20261225a" defer></script>
 <script>(function(){const i=document.getElementById('pf-img'),g=document.getElementById('pf-bg');if(!i||!g)return;const up=()=>{const u=i.currentSrc||i.src;if(u){g.style.backgroundImage='url("'+u+'")';g.classList.add('on')}};i.addEventListener('load',up);if(i.complete)up();new MutationObserver(up).observe(i,{attributes:true,attributeFilter:['src']})})();</script>
+
+<script>/* 모바일 메뉴 (시안 1) */
+(()=>{const side=document.querySelector('.side');if(!side)return;
+ const bar=document.createElement('div');bar.className='mnav';bar.innerHTML='<a href="#main"><img src="img/logo_light.png" alt="敵"></a><button class="mbtn" type="button" aria-label="메뉴 열기"><span>MENU</span></button>';
+ const m=document.createElement('div');m.className='mmenu';
+ let h='<div class="mtop"><a href="#main"><img src="img/logo_light.png" alt="敵"></a><button class="mbtn" type="button" aria-label="메뉴 닫기"><span>CLOSE</span></button></div>',n=0,open=false;
+ [...side.querySelectorAll(':scope > a[href]')].slice(1).forEach(a=>{const t=a.textContent.replace('└','').trim(),hr=a.getAttribute('href');
+  if(a.classList.contains('sub')){if(!open){h+='<div class="ms">';open=true}h+='<a href="'+hr+'">'+t+'</a>'}
+  else{if(open){h+='</div>';open=false}n++;h+='<a class="mg" href="'+hr+'" style="transition-delay:'+(n*25)+'ms"><i>'+String(n).padStart(2,'0')+'</i>'+t+'</a>'}});
+ if(open)h+='</div>';h=h.replace('</div>','</div><div class="ml">')+'</div>';m.innerHTML=h;
+ side.after(bar);document.body.append(m);
+ const set=v=>{m.classList.toggle('on',v);document.body.classList.toggle('mlock',v)};
+ bar.querySelector('.mbtn').onclick=()=>set(true);m.querySelector('.mbtn').onclick=()=>set(false);
+ m.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+ const mark=()=>{const hs=location.hash||'#main';m.querySelectorAll('a[href^="#"]').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===hs))};mark();addEventListener('hashchange',mark);
+ addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+})();
+</script>
 </body>
 </html>
