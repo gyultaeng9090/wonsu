@@ -603,7 +603,8 @@ function pickZ(c,n){const L=zoneW(c,segH(n),wkend(n)).filter(([k])=>WALK.zones[k
 function zoneOf(c,n){const z=pickZ(c,n);if(c==='su'&&z==='bath'&&status('sang',n)==='home'&&pickZ('sang',n)==='bath')return'living';return z}
 // 마주침: 둘 다 집에 있고 같은 공용 구역이면 가끔 오수연이 원상혁 근처로 가게 됨
 const MEETZ=new Set(['living','balcony_c','entry']);
-function isMeet(n){return status('sang',n)==='home'&&status('su',n)==='home'&&zoneOf('sang',n)===zoneOf('su',n)&&MEETZ.has(zoneOf('sang',n))&&hsh('meet',n)<.45}
+function isMeet(n){return n%2===0&&meet0(n)}
+function meet0(n){return status('sang',n)==='home'&&status('su',n)==='home'&&zoneOf('sang',n)===zoneOf('su',n)&&MEETZ.has(zoneOf('sang',n))&&hsh('meet',n)<.45}
 let SPC=new Map();
 function spot(c,n,dep=0){const key=c+n;if(SPC.has(key))return SPC.get(key);let r;const st=status(c,n);
  if(st==='out')r=-1;else if(st==='sleep')r=WALK.bed[c]!=null?WALK.bed[c]:WALK.zones[c][0];
@@ -697,8 +698,8 @@ const ZP={living:'거실',balcony_c:'거실 베란다',entry:'현관'};
 function eventsOf(n){const out=[],t0=n*SEG;
  for(const c of['sang','su']){const a=status(c,n-1),b=status(c,n);
   if(a!==b){const k=a==='home'&&b==='out'?'out':a==='out'?'in':b==='sleep'?'sleep':a==='sleep'?'wake':null;if(k)out.push({t:t0+(k==='out'||k==='sleep'?6000:1500),c,txt:lpick(TR[k][c],c,k,n)})}
-  else if(b==='home'){const s0=spot(c,n-1),s1=spot(c,n);if(s0===s1||(c==='su'&&isMeet(n)))continue;const z0=zoneOf(c,n-1),z1=zoneOf(c,n);if(z0===z1&&hsh(c,'lg',n)>.45)continue;const cat=catAt(s1,z1);out.push({t:t0+5000+(c==='su'?1200:0),c,txt:lpick(LN[cat][c],c,cat,n,'l')})}}
- if(isMeet(n)){const L=MEETL[Math.floor(hsh('ml',n)*MEETL.length)],p=ZP[zoneOf('sang',n)]||'집';out.push({t:t0+7000,c:'both',txt:L[0].replace('{p}',p)});out.push({t:t0+11000,c:'both',txt:L[1]})}
+  else if(b==='home'){const s0=spot(c,n-1),s1=spot(c,n);if(s0===s1||(c==='su'&&isMeet(n)))continue;const z0=zoneOf(c,n-1),z1=zoneOf(c,n),cat=catAt(s1,z1);if(z0===z1&&(catAt(real(s0),z0)===cat||hsh(c,'lg',n)>.6))continue;const Lc=LN[cat][c];out.push({t:t0+5000+(c==='su'?1200:0),c,txt:Lc[(Math.floor(hsh(c,cat,simDay(t0))*Lc.length)+n)%Lc.length]})}}
+ if(isMeet(n)){const L=MEETL[(Math.floor(hsh('ml',simDay(t0))*MEETL.length)+n)%MEETL.length],p=ZP[zoneOf('sang',n)]||'집';out.push({t:t0+7000,c:'both',txt:L[0].replace('{p}',p)});out.push({t:t0+11000,c:'both',txt:L[1]})}
  return out}
 const lvlog=document.getElementById('lvlog'),lvclock=document.getElementById('lvclock'),lvphase=document.getElementById('lvphase');let LOGN=null;
 function logLi(e){const li=document.createElement('li');li.innerHTML=`<span class="tm">${hm(e.t)}</span><span class="lm">${e.txt}</span>`;return li}
